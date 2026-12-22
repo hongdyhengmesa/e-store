@@ -1,0 +1,10 @@
+# Docker / local environment
+.env
+node_modules/
+dist/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+.uml/
