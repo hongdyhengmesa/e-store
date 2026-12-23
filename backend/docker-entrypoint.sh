@@ -3,13 +3,15 @@ set -e
 
 echo "Waiting for database at ${DB_HOST}:${DB_PORT} ..."
 until node -e "
-const mysql = require('mysql2/promise');
-mysql.createConnection({
+const { Client } = require('pg');
+const client = new Client({
   host: process.env.DB_HOST,
-  port: Number(process.env.DB_PORT || 3306),
+  port: Number(process.env.DB_PORT || 5432),
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
-}).then(c => c.end()).catch(() => process.exit(1));
+  database: process.env.DB_NAME,
+});
+client.connect().then(() => client.end()).catch(() => process.exit(1));
 " >/dev/null 2>&1; do
   sleep 2
 done

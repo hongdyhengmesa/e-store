@@ -1,10 +1,10 @@
 # E-Store
 
-Vue 3 + Vite + Tailwind storefront with an Express + MySQL API.
+Vue 3 + Vite + Tailwind storefront with an Express + PostgreSQL API.
 
 ## Run with Docker (recommended)
 
-Requires Docker Desktop with Compose. This starts MySQL, the API and the built frontend:
+Requires Docker Desktop with Compose. This starts PostgreSQL, the API and the built frontend:
 
 ```bash
 cp .env.example .env      # optional: override defaults
@@ -13,9 +13,9 @@ docker compose up --build
 
 - App: <http://localhost:5173>
 - API: <http://localhost:3000>
-- MySQL: `localhost:3307` (user `root`, password `rootpassword`, database `ecommerce`)
+- PostgreSQL: `localhost:5433` (user `postgres`, password `rootpassword`, database `ecommerce`)
 
-On first start the backend container waits for MySQL, runs migrations and seeders, then starts the API. Data lives in the `mysql-data` volume and uploads in the `uploads` volume, so it survives restarts. Use `docker compose down` to stop, and `docker compose down -v` to erase the data and start fresh.
+On first start the backend container waits for PostgreSQL, runs migrations and seeders, then starts the API. Data lives in the `postgres-data` volume and uploads in the `uploads` volume, so it survives restarts. Use `docker compose down` to stop, and `docker compose down -v` to erase the data and start fresh.
 
 If your database was seeded before the management roles existed, apply just the new seeder without wiping data:
 
@@ -42,10 +42,10 @@ Required `.env` values:
 
 | Variable | Meaning |
 | --- | --- |
-| `DB_HOST`, `DB_PORT` | MySQL host/port (defaults `127.0.0.1:3306`) |
+| `DB_HOST`, `DB_PORT` | PostgreSQL host/port (defaults `127.0.0.1:5432`) |
 | `DB_NAME` | Database name (this machine uses `ecommerce`) |
-| `DB_USER`, `DB_PASSWORD` | MySQL credentials |
-| `DB_DIALECT` | `mysql` |
+| `DB_USER`, `DB_PASSWORD` | PostgreSQL credentials |
+| `DB_DIALECT` | `postgres` |
 | `JWT_SECRET` | Any long random string for local development |
 | `STRIPE_SECRET_KEY` | A Stripe **test** key; a placeholder is included so the server can boot |
 | `STRIPE_WEBHOOK_SECRET` | Needed only for Stripe webhooks |

@@ -2,21 +2,20 @@ name: ecommerce-sys
 
 services:
   db:
-    image: mysql:8.0
-    container_name: estore-mysql
+    image: postgres:16
+    container_name: estore-postgres
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-rootpassword}
-      MYSQL_DATABASE: ${DB_NAME:-ecommerce}
-      MYSQL_CHARSET: utf8mb4
-      MYSQL_COLLATION: utf8mb4_unicode_ci
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-rootpassword}
+      POSTGRES_DB: ${DB_NAME:-ecommerce}
     ports:
-      # Host 3307 avoids clashing with an existing local MySQL on 3306
-      - "3307:3306"
+      # Host 5433 avoids clashing with an existing local Postgres on 5432
+      - "5433:5432"
     volumes:
-      - mysql-data:/var/lib/mysql
+      - postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-ecommerce}"]
       interval: 5s
       timeout: 5s
       retries: 30
@@ -33,11 +32,11 @@ services:
       NODE_ENV: development
       PORT: 3000
       DB_HOST: db
-      DB_PORT: 3306
+      DB_PORT: 5432
       DB_NAME: ${DB_NAME:-ecommerce}
-      DB_USER: root
+      DB_USER: ${DB_USER:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:-rootpassword}
-      DB_DIALECT: mysql
+      DB_DIALECT: postgres
       JWT_SECRET: ${JWT_SECRET:-local-dev-secret-change-me}
       # Placeholder is enough to boot; supply a real test key for payments
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-sk_test_00000000000000000000000000000000}
@@ -60,5 +59,5 @@ services:
       - "5173:80"
 
 volumes:
-  mysql-data:
+  postgres-data:
   uploads:
