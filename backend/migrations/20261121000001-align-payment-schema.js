@@ -6,6 +6,22 @@
 module.exports = {
   async up(queryInterface) {
     const q = queryInterface.sequelize.query.bind(queryInterface.sequelize);
+    const dialect = queryInterface.sequelize.getDialect();
+
+    if (dialect === "postgres") {
+      await q('ALTER TABLE "orders" ALTER COLUMN "totalAmount" TYPE DECIMAL(10,2)');
+      await q('ALTER TABLE "transactions" ALTER COLUMN "totalAmount" TYPE DECIMAL(10,2)');
+      await q('ALTER TABLE "transactions" ALTER COLUMN "paymentMethod" DROP DEFAULT');
+      await q(
+        'ALTER TABLE "transactions" ALTER COLUMN "paymentMethod" TYPE VARCHAR(255) USING "paymentMethod"::text',
+      );
+      await q('ALTER TABLE "transactions" ALTER COLUMN "paymentMethod" SET NOT NULL');
+      await q(
+        `ALTER TABLE "transactions" ALTER COLUMN "paymentMethod" SET DEFAULT 'credit_card'`,
+      );
+      await q(`ALTER TYPE "enum_orders_status" ADD VALUE IF NOT EXISTS 'processing'`);
+      return;
+    }
 
     await q("ALTER TABLE `orders` MODIFY `totalAmount` DECIMAL(10,2)");
     await q("ALTER TABLE `transactions` MODIFY `totalAmount` DECIMAL(10,2)");
@@ -19,6 +35,13 @@ module.exports = {
 
   async down(queryInterface) {
     const q = queryInterface.sequelize.query.bind(queryInterface.sequelize);
+    const dialect = queryInterface.sequelize.getDialect();
+
+    if (dialect === "postgres") {
+      await q('ALTER TABLE "transactions" ALTER COLUMN "totalAmount" TYPE INTEGER');
+      await q('ALTER TABLE "orders" ALTER COLUMN "totalAmount" TYPE INTEGER');
+      return;
+    }
 
     await q(
       "ALTER TABLE `orders` MODIFY `status` ENUM('pending','paid','shipped','delivered','cancelled')",

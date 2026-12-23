@@ -36,10 +36,10 @@ const getKeyMetrics = async (req, res) => {
 
     // Customers who have actually placed a paid order
     const buyerData = await sequelize.query(
-      `SELECT COUNT(DISTINCT userId) AS count FROM orders WHERE status = 'paid'`,
+      `SELECT COUNT(DISTINCT "userId") AS count FROM "orders" WHERE status = 'paid'`,
       { type: sequelize.QueryTypes.SELECT },
     );
-    const activeUsers = buyerData[0]?.count || 0;
+    const activeUsers = parseInt(buyerData[0]?.count, 10) || 0;
 
     // Cart Abandonment Rate
     const totalCarts = await Cart.count();
@@ -70,13 +70,13 @@ const getTopProducts = async (req, res) => {
       `SELECT 
         p.id,
         p.name,
-        COALESCE(SUM(oi.quantity), 0) as totalSales,
-        COALESCE(SUM(CAST(oi.price AS DECIMAL(10,2)) * oi.quantity), 0) as totalRevenue
-      FROM products p
-      INNER JOIN orderItems oi ON p.id = oi.productId
-      INNER JOIN orders o ON oi.orderId = o.id AND o.status = 'paid'
+        COALESCE(SUM(oi.quantity), 0) AS "totalSales",
+        COALESCE(SUM(CAST(oi.price AS DECIMAL(10,2)) * oi.quantity), 0) AS "totalRevenue"
+      FROM "products" p
+      INNER JOIN "orderItems" oi ON p.id = oi."productId"
+      INNER JOIN "orders" o ON oi."orderId" = o.id AND o.status = 'paid'
       GROUP BY p.id, p.name
-      ORDER BY totalSales DESC
+      ORDER BY "totalSales" DESC
       LIMIT ?`,
       {
         replacements: [limit],
@@ -106,14 +106,14 @@ const getRevenueByCategory = async (req, res) => {
       `SELECT 
         c.id,
         c.name,
-        COALESCE(SUM(oi.quantity), 0) as totalSales,
-        COALESCE(SUM(CAST(oi.price AS DECIMAL(10,2)) * oi.quantity), 0) as totalRevenue
-      FROM categories c
-      LEFT JOIN products p ON c.id = p.categoryId
-      LEFT JOIN orderItems oi ON p.id = oi.productId
-      LEFT JOIN orders o ON oi.orderId = o.id AND o.status = 'paid'
+        COALESCE(SUM(oi.quantity), 0) AS "totalSales",
+        COALESCE(SUM(CAST(oi.price AS DECIMAL(10,2)) * oi.quantity), 0) AS "totalRevenue"
+      FROM "categories" c
+      LEFT JOIN "products" p ON c.id = p."categoryId"
+      LEFT JOIN "orderItems" oi ON p.id = oi."productId"
+      LEFT JOIN "orders" o ON oi."orderId" = o.id AND o.status = 'paid'
       GROUP BY c.id, c.name
-      ORDER BY totalRevenue DESC`,
+      ORDER BY "totalRevenue" DESC`,
       { type: sequelize.QueryTypes.SELECT },
     );
 
@@ -137,14 +137,14 @@ const getRevenueByBrand = async (req, res) => {
       `SELECT 
         b.id,
         b.name,
-        COALESCE(SUM(oi.quantity), 0) as totalSales,
-        COALESCE(SUM(CAST(oi.price AS DECIMAL(10,2)) * oi.quantity), 0) as totalRevenue
-      FROM brands b
-      LEFT JOIN products p ON b.id = p.brandId
-      LEFT JOIN orderItems oi ON p.id = oi.productId
-      LEFT JOIN orders o ON oi.orderId = o.id AND o.status = 'paid'
+        COALESCE(SUM(oi.quantity), 0) AS "totalSales",
+        COALESCE(SUM(CAST(oi.price AS DECIMAL(10,2)) * oi.quantity), 0) AS "totalRevenue"
+      FROM "brands" b
+      LEFT JOIN "products" p ON b.id = p."brandId"
+      LEFT JOIN "orderItems" oi ON p.id = oi."productId"
+      LEFT JOIN "orders" o ON oi."orderId" = o.id AND o.status = 'paid'
       GROUP BY b.id, b.name
-      ORDER BY totalRevenue DESC`,
+      ORDER BY "totalRevenue" DESC`,
       { type: sequelize.QueryTypes.SELECT },
     );
 
@@ -166,11 +166,11 @@ const getRevenueTrend = async (req, res) => {
   try {
     const revenueTrend = await sequelize.query(
       `SELECT 
-        DATE_FORMAT(createdAt, '%Y-%m') as month,
-        COALESCE(SUM(totalAmount), 0) as revenue
-      FROM orders
-      WHERE status = 'paid' AND createdAt >= DATE_SUB(NOW(), INTERVAL 6 MONTH)
-      GROUP BY DATE_FORMAT(createdAt, '%Y-%m')
+        TO_CHAR("createdAt", 'YYYY-MM') AS month,
+        COALESCE(SUM("totalAmount"), 0) AS revenue
+      FROM "orders"
+      WHERE status = 'paid' AND "createdAt" >= NOW() - INTERVAL '6 months'
+      GROUP BY TO_CHAR("createdAt", 'YYYY-MM')
       ORDER BY month ASC`,
       { type: sequelize.QueryTypes.SELECT }
     );
