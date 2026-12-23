@@ -1,0 +1,40 @@
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Proxy API and backend-served uploads/images through Netlify so relative URLs
+# and HttpOnly auth cookies work on the same origin.
+# Replace YOUR-RENDER-URL below with your real Render backend service URL.
+[[redirects]]
+  from = "/api/*"
+  to = "https://YOUR-RENDER-URL.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/uploads/*"
+  to = "https://YOUR-RENDER-URL.onrender.com/uploads/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/images/*"
+  to = "https://YOUR-RENDER-URL.onrender.com/images/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/categories/*"
+  to = "https://YOUR-RENDER-URL.onrender.com/categories/:splat"
+  status = 200
+  force = true
+
+# Vue Router history mode (prevents "Page Not Found" on /login, /admin/*, etc.)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
