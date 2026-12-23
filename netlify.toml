@@ -8,28 +8,27 @@
 
 # Proxy API and backend-served uploads/images through Netlify so relative URLs
 # and HttpOnly auth cookies work on the same origin.
-# Replace YOUR-RENDER-URL below with your real Render backend service URL.
 [[redirects]]
   from = "/api/*"
-  to = "https://YOUR-RENDER-URL.onrender.com/api/:splat"
+  to = "https://ecommerce-api-afrr.onrender.com/api/:splat"
   status = 200
   force = true
 
 [[redirects]]
   from = "/uploads/*"
-  to = "https://YOUR-RENDER-URL.onrender.com/uploads/:splat"
+  to = "https://ecommerce-api-afrr.onrender.com/uploads/:splat"
   status = 200
   force = true
 
 [[redirects]]
   from = "/images/*"
-  to = "https://YOUR-RENDER-URL.onrender.com/images/:splat"
+  to = "https://ecommerce-api-afrr.onrender.com/images/:splat"
   status = 200
   force = true
 
 [[redirects]]
   from = "/categories/*"
-  to = "https://YOUR-RENDER-URL.onrender.com/categories/:splat"
+  to = "https://ecommerce-api-afrr.onrender.com/categories/:splat"
   status = 200
   force = true
 
