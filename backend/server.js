@@ -2,7 +2,19 @@ require("dotenv").config();
 const express = require("express");
 const app = express();
 const cors = require("cors");
+const fs = require("fs");
 const path = require("path");
+
+for (const dir of [
+  "uploads/products",
+  "uploads/categories",
+  "uploads/banners",
+  "uploads/avatars",
+  "uploads/payments",
+  "public/images",
+]) {
+  fs.mkdirSync(path.join(__dirname, dir), { recursive: true });
+}
 const cartRoutes = require("./routes/api/carts");
 const orderRoutes = require("./routes/api/orders");
 const paymentRoutes = require("./routes/api/payments");
@@ -37,13 +49,24 @@ app.use("/images/categories", express.static(path.join(__dirname, "public", "ima
 
 app.use("/uploads/categories", express.static(path.join(__dirname, "uploads","categories")));
 
+app.set("trust proxy", 1);
 app.use(cookieParser());
+const allowedOrigins = (
+  process.env.CORS_ORIGIN || "http://localhost:5173,http://localhost:5174"
+)
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 app.use(
   cors({
-    origin: ["http://localhost:5173", "http://localhost:5174"],
+    origin: allowedOrigins,
     credentials: true,
   }),
 );
+
+app.get("/health", (req, res) => {
+  res.status(200).json({ status: "ok" });
+});
 
 // ⚠️ IMPORTANT: Webhook route MUST come before express.json()
 // because it needs the raw body for signature verification
@@ -120,6 +143,7 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.listen(3000, () => {
-  console.log("🚀 Server running on port 3000");
+const PORT = Number(process.env.PORT) || 3000;
+app.listen(PORT, () => {
+  console.log(`🚀 Server running on port ${PORT}`);
 });

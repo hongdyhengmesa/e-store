@@ -2,6 +2,19 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const db = require('../models/index.js');
 const User = db.user;
+
+const isProd = process.env.NODE_ENV === 'production';
+const cookieOptions = {
+  httpOnly: true,
+  secure: isProd,
+  sameSite: isProd ? 'none' : 'lax',
+  maxAge: 3600000, // 1 hour
+};
+const clearCookieOptions = {
+  httpOnly: true,
+  secure: isProd,
+  sameSite: isProd ? 'none' : 'lax',
+};
 // console.log('--- DB CONTENTS ---');
 // console.log(db); // Check your terminal to see the keys!
 // console.log('-------------------');
@@ -38,7 +51,7 @@ const register = async (req, res) => {
       process.env.JWT_SECRET,
       { expiresIn: '1h' }
     );
-    res.cookie('token', token, { httpOnly: true, secure:false, sameSite: 'lax' , maxAge: 3600000 }); // 1 hour
+    res.cookie('token', token, cookieOptions); // 1 hour
 
     res.status(201).json({
       user: {
@@ -82,7 +95,7 @@ const login = async (req, res) => {
       process.env.JWT_SECRET,
       { expiresIn: '1h' }
     );
-    res.cookie('token', token, { httpOnly: true, secure:false, sameSite: 'lax' , maxAge: 3600000 }); // 1 hour
+    res.cookie('token', token, cookieOptions); // 1 hour
 
     res.status(200).json({
       user: {
@@ -131,7 +144,7 @@ const getAllUsers=async(req,res)=>{
 const logout = async (req, res) => {
   try {
     // Clear the authentication cookie
-    res.clearCookie('token', { httpOnly: true, secure: false, sameSite: 'lax' });
+    res.clearCookie('token', clearCookieOptions);
     res.status(200).json({ message: 'Logged out successfully' });
   } catch (err) {
     console.error('LOGOUT ERROR:', err);
