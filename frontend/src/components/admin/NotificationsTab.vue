@@ -1,9 +1,9 @@
 <template>
   <div class="space-y-6">
-    <PageHeader title="Notifications" subtitle="Inventory alerts and store activity.">
+    <PageHeader title="Notifications" subtitle="Review low stock and restock products.">
       <template #actions>
-        <button class="btn-secondary btn-sm" type="button" @click="notificationStore.fetchLowStockNotifications()">
-          <RefreshCw :size="15" /> Refresh
+        <button class="btn-outline btn-sm" :disabled="notificationStore.loading" type="button" @click="notificationStore.fetchLowStockNotifications()">
+          <RefreshCw :size="15" :class="{ 'animate-spin': notificationStore.loading }" /> Refresh
         </button>
       </template>
     </PageHeader>
@@ -13,14 +13,22 @@
       {{ notificationStore.error }}
     </div>
 
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <p class="text-sm font-medium text-ink-600">{{ notificationStore.unreadCount }} unread · {{ criticalNotifications.length }} out of stock</p>
+      <button v-if="notificationStore.unreadCount" class="inline-flex items-center gap-2 text-sm font-semibold text-brand-700"
+        @click="notificationStore.markAllAsRead()">
+        <CheckCheck :size="17" /> Mark all as read
+      </button>
+    </div>
+
     <!-- Filter Tabs -->
     <div class="card overflow-hidden">
-      <div class="flex gap-1 overflow-x-auto px-3 pt-3">
-        <button v-for="filter in filters" :key="filter.key" @click="activeFilter = filter.key" :class="[
-          'flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-4 pb-3 pt-1 text-sm font-semibold transition-colors',
+      <div class="flex flex-wrap gap-1 border-b border-ink-100 p-3">
+        <button v-for="filter in filters" :key="filter.key" :aria-pressed="activeFilter === filter.key" @click="activeFilter = filter.key" :class="[
+          'flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold transition-colors',
           activeFilter === filter.key
-            ? 'border-brand-600 text-brand-600'
-            : 'border-transparent text-ink-500 hover:text-ink-800'
+            ? 'bg-brand-50 text-brand-700'
+            : 'text-ink-500 hover:bg-ink-50 hover:text-ink-800'
         ]">
           {{ filter.label }}
           <span v-if="filter.count > 0" :class="[
@@ -31,10 +39,7 @@
           </span>
         </button>
       </div>
-    </div>
 
-    <!-- Notifications List -->
-    <div class="card overflow-hidden">
       <div v-if="notificationStore.loading && !notificationStore.notifications.length" class="space-y-3 p-6">
         <div v-for="n in 4" :key="n" class="flex gap-4">
           <div class="skeleton h-11 w-11 shrink-0 rounded-xl"></div>
@@ -47,10 +52,10 @@
 
       <div v-else-if="filteredNotifications.length === 0" class="p-12 text-center">
         <div class="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-ink-100">
-          <Bell :size="30" class="text-ink-400" />
+          <Bell :size="30" class="text-ink-500" />
         </div>
         <p class="font-display text-base font-bold text-ink-700">No notifications</p>
-        <p class="mt-1 text-sm text-ink-400">You're all caught up with {{ activeFilter }} notifications!</p>
+        <p class="mt-1 text-sm text-ink-500">No stock alerts match this view.</p>
       </div>
 
       <div v-else>
@@ -84,7 +89,7 @@
                   </h3>
                   <p class="mt-1 text-sm leading-relaxed text-ink-600">{{ notification.message }}</p>
                   <div class="mt-2 flex flex-wrap items-center gap-4">
-                    <span class="text-xs text-ink-400">{{ notification.time }}</span>
+                    <span class="text-xs text-ink-500">{{ notification.time }}</span>
                     <span v-if="!notification.read"
                       class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600">
                       <span class="h-2 w-2 rounded-full bg-brand-600"></span>
@@ -94,6 +99,10 @@
                 </div>
 
                 <div class="flex shrink-0 items-center gap-2">
+                  <router-link :to="{ name: 'adminProducts', query: { search: notification.productName } }"
+                    class="btn-outline btn-sm" @click.stop="notificationStore.markAsRead(notification.id)">
+                    Inventory <ArrowUpRight :size="15" />
+                  </router-link>
                   <button v-if="!notification.read" @click.stop="notificationStore.markAsRead(notification.id)"
                     class="grid h-9 w-9 place-items-center rounded-lg text-brand-600 transition-colors hover:bg-brand-50"
                     title="Mark as read">
@@ -114,12 +123,9 @@
 
     <!-- Bulk Actions -->
     <div v-if="filteredNotifications.length > 0" class="flex flex-wrap justify-end gap-3">
-      <button v-if="unreadCount > 0" @click="notificationStore.markAllAsRead()" class="btn-outline btn-sm">
-        Mark All as Read
-      </button>
       <button @click="clearAllNotifications"
         class="btn-sm inline-flex items-center justify-center rounded-xl px-3.5 py-2 text-xs font-semibold text-red-600 transition-all hover:bg-red-50">
-        Clear All
+        Clear all
       </button>
     </div>
   </div>
@@ -127,7 +133,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { Bell, Package, AlertCircle, Check, Trash2, RefreshCw } from 'lucide-vue-next'
+import { ArrowUpRight, CheckCheck, Bell, Package, AlertCircle, Check, Trash2, RefreshCw } from 'lucide-vue-next'
 import { useNotificationStore } from '@/stores/notifications'
 import { toast } from '@/utils/toast'
 import PageHeader from '@/components/admin/PageHeader.vue'

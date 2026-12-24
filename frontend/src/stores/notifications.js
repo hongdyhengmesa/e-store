@@ -74,6 +74,7 @@ export const useNotificationStore = defineStore("notifications", () => {
       .filter((p) => Number(p.stock) <= 10)
       .map((p) => ({
         id: p.id,
+        productName: p.name,
         title: Number(p.stock) === 0 ? "Out of Stock" : "Low Stock Alert",
         message:
           Number(p.stock) === 0

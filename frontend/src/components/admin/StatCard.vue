@@ -1,36 +1,18 @@
 <template>
-  <div class="card card-hover relative overflow-hidden p-5 sm:p-6">
-    <div :class="['absolute inset-x-0 top-0 h-1 bg-gradient-to-r', accentClasses[iconColor] || accentClasses.blue]"></div>
-
-    <div class="flex items-start justify-between gap-4">
-      <div class="min-w-0">
-        <p class="truncate text-[11px] font-bold uppercase tracking-[0.12em] text-ink-400">{{ title }}</p>
-        <p class="mt-2 font-display text-2xl font-bold leading-tight tracking-tight text-ink-900 sm:text-[1.75rem]">
-          {{ value }}
-        </p>
-      </div>
-
-      <!-- ICON -->
-      <div
-        :class="[
-          iconColorClasses[iconColor] || iconColorClasses.blue,
-          'grid h-11 w-11 shrink-0 place-items-center rounded-xl shadow-soft'
-        ]"
-      >
-        <component :is="iconComponent" class="text-white" :size="21" />
-      </div>
+  <div class="metric card min-w-0 p-3 sm:p-5">
+    <div class="flex items-center gap-2 sm:gap-2.5">
+      <span :class="iconColorClasses[iconColor] || iconColorClasses.blue"
+        class="grid h-8 w-8 shrink-0 place-items-center rounded-xl sm:h-9 sm:w-9">
+        <component :is="iconComponent" :size="19" />
+      </span>
+      <p class="text-xs font-medium text-ink-600 sm:text-sm">{{ title }}</p>
     </div>
-
-    <!-- CHANGE / CAPTION -->
-    <p
-      v-if="change"
-      :class="[
-        changeClass,
-        'mt-4 flex items-center gap-1.5 border-t border-ink-100 pt-3 text-xs font-medium'
-      ]"
-    >
+    <p class="metric-value mt-3 break-words font-display font-bold tracking-tight text-ink-900 tabular-nums">
+      {{ value }}
+    </p>
+    <p v-if="change" :class="changeClass" class="mt-1.5 flex items-center gap-1.5 text-xs">
       <component :is="trendIcon" v-if="resolvedTrend !== 'neutral'" :size="14" />
-      <span>{{ change }}</span>
+      {{ change }}
     </p>
   </div>
 </template>
@@ -40,6 +22,9 @@ import { computed } from 'vue'
 
 // lucide icons
 import {
+  AlertTriangle,
+  PackageX,
+  Tags,
   DollarSign,
   UserCheck,
   Package,
@@ -66,7 +51,7 @@ const props = defineProps({
     default: '',
   },
   icon: {
-    type: String,
+    type: [String, Object, Function],
     default: 'DollarSign',
   },
   iconColor: {
@@ -81,6 +66,9 @@ const props = defineProps({
 })
 
 const icons = {
+  AlertTriangle,
+  PackageX,
+  Tags,
   DollarSign,
   UserCheck,
   Package,
@@ -91,7 +79,7 @@ const icons = {
   ShoppingBag,
   Users,
 }
-const iconComponent = computed(() => icons[props.icon] || DollarSign)
+const iconComponent = computed(() => typeof props.icon === 'string' ? icons[props.icon] || DollarSign : props.icon)
 
 const resolvedTrend = computed(() => {
   if (props.trend !== 'auto') return props.trend
@@ -110,18 +98,17 @@ const changeClass = computed(() => ({
 }[resolvedTrend.value] || 'text-ink-500'))
 
 const iconColorClasses = {
-  blue: 'bg-gradient-to-br from-blue-500 to-indigo-600',
-  green: 'bg-gradient-to-br from-emerald-500 to-teal-600',
-  purple: 'bg-gradient-to-br from-violet-500 to-purple-600',
-  orange: 'bg-gradient-to-br from-amber-500 to-orange-600',
-  red: 'bg-gradient-to-br from-rose-500 to-red-600',
-}
-
-const accentClasses = {
-  blue: 'from-blue-500 to-indigo-500',
-  green: 'from-emerald-500 to-teal-500',
-  purple: 'from-violet-500 to-purple-500',
-  orange: 'from-amber-500 to-orange-500',
-  red: 'from-rose-500 to-red-500',
+  blue: 'bg-brand-50 text-brand-600',
+  green: 'bg-emerald-50 text-emerald-700',
+  purple: 'bg-violet-50 text-violet-600',
+  orange: 'bg-orange-50 text-orange-600',
+  red: 'bg-rose-50 text-rose-600',
+  gray: 'bg-ink-100 text-ink-600',
+  sky: 'bg-sky-50 text-sky-700',
 }
 </script>
+
+<style scoped>
+.metric { container-type: inline-size; }
+.metric-value { font-size: clamp(1rem, 13.5cqi, 1.75rem); line-height: 1.2; }
+</style>

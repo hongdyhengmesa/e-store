@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-6">
-    <PageHeader title="Analytics Dashboard" subtitle="Trends and performance across your catalog." />
+    <PageHeader title="Analytics" subtitle="Trends and performance across your catalog." />
 
     <!-- Loading State -->
     <div v-if="analyticsStore.loading" class="card border-brand-100 bg-brand-50 p-4">
@@ -13,7 +13,7 @@
     </div>
 
     <!-- Key Metrics -->
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-4">
+    <div class="grid grid-cols-1 min-[370px]:grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
       <StatCard title="Total Revenue" :value="formatRevenue(analyticsStore.keyMetrics.totalRevenue)"
         change="From paid orders" icon="DollarSign" icon-color="green" />
 
@@ -30,30 +30,38 @@
     <!-- Charts Grid -->
     <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
       <ChartContainer title="Revenue by Brand">
-        <div class="h-60 min-w-0 sm:h-80">
+        <div v-if="analyticsStore.revenueByBrand.some(item => item.revenue > 0)" class="relative h-60 min-w-0 sm:h-80">
           <BarChart :data="brandChartData" :title="''" />
         </div>
+        <div v-else-if="analyticsStore.loading" class="skeleton h-60 rounded-xl"></div>
+        <EmptyState v-else icon="Activity" title="No paid sales to display" />
       </ChartContainer>
 
       <ChartContainer title="Daily Orders (Last 7 Days)">
-        <div class="h-60 min-w-0 sm:h-80">
+        <div v-if="analyticsStore.dailyOrders.length" class="relative h-60 min-w-0 sm:h-80">
           <LineChart :data="dailyOrdersChartData" :title="''" />
         </div>
+        <div v-else-if="analyticsStore.loading" class="skeleton h-60 rounded-xl"></div>
+        <EmptyState v-else icon="Activity" title="No paid sales to display" />
       </ChartContainer>
     </div>
 
     <!-- Charts Row 2 -->
     <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
       <ChartContainer title="Revenue by Category">
-        <div class="h-60 min-w-0 sm:h-80">
+        <div v-if="analyticsStore.revenueByCategory.some(item => item.revenue > 0)" class="relative h-60 min-w-0 sm:h-80">
           <DoughnutChart :data="categoryChartData" :title="''" />
         </div>
+        <div v-else-if="analyticsStore.loading" class="skeleton h-60 rounded-xl"></div>
+        <EmptyState v-else icon="Activity" title="No paid sales to display" />
       </ChartContainer>
 
       <ChartContainer title="Revenue Trend (Last 6 Months)">
-        <div class="h-60 min-w-0 sm:h-80">
+        <div v-if="analyticsStore.revenueTrend.length" class="relative h-60 min-w-0 sm:h-80">
           <LineChart :data="revenueTrendChartData" :title="''" />
         </div>
+        <div v-else-if="analyticsStore.loading" class="skeleton h-60 rounded-xl"></div>
+        <EmptyState v-else icon="Activity" title="No paid sales to display" />
       </ChartContainer>
     </div>
 
@@ -61,10 +69,10 @@
     <div class="card overflow-hidden">
       <div class="border-b border-ink-100 p-5 sm:p-6">
         <h3 class="font-display text-base font-bold text-ink-900">Top Performing Products</h3>
-        <p class="mt-1 text-xs text-ink-400">Top 5 products by units sold in paid orders</p>
+        <p class="mt-1 text-xs text-ink-500">Top 5 products by units sold in paid orders</p>
       </div>
-      <div class="overflow-x-auto">
-        <table class="w-full min-w-[560px] text-sm">
+      <div class="admin-table-wrap overflow-x-auto">
+        <table class="admin-table w-full min-w-[560px] text-sm">
           <thead class="bg-ink-50/80 text-left text-[11px] font-bold uppercase tracking-[0.12em] text-ink-500">
             <tr>
               <th class="px-5 py-3 sm:px-6">Product</th>
@@ -76,9 +84,9 @@
           <tbody class="divide-y divide-ink-100">
             <tr v-for="product in topProducts" :key="product.id" class="transition-colors hover:bg-brand-50/40">
               <td class="px-5 py-4 font-semibold text-ink-800 sm:px-6">{{ product.name }}</td>
-              <td class="px-5 py-4 text-ink-600 sm:px-6">{{ product.sales }}</td>
-              <td class="px-5 py-4 font-semibold text-ink-900 sm:px-6">{{ formatRevenue(product.revenue) }}</td>
-              <td class="px-5 py-4 sm:px-6">
+              <td data-label="Sales" class="px-5 py-4 text-ink-600 sm:px-6">{{ product.sales }}</td>
+              <td data-label="Revenue" class="px-5 py-4 font-semibold text-ink-900 sm:px-6">{{ formatRevenue(product.revenue) }}</td>
+              <td data-label="Sales share" class="px-5 py-4 sm:px-6">
                 <span :class="['chip',
                   product.share >= 30 ? 'bg-emerald-50 text-emerald-700' :
                     product.share >= 10 ? 'bg-amber-50 text-amber-700' :
@@ -102,6 +110,7 @@
 <script setup>
 import { onMounted, computed } from 'vue'
 import { useAnalytics } from '@/stores/analytics'
+import EmptyState from './EmptyState.vue'
 import PageHeader from '@/components/admin/PageHeader.vue'
 import StatCard from '@/components/admin/StatCard.vue'
 import ChartContainer from '@/components/admin/ChartContainer.vue'

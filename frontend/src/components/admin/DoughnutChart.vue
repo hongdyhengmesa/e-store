@@ -29,15 +29,18 @@ const chartData = computed(() => ({
 const chartOptions = {
   responsive: true,
   maintainAspectRatio: false,
-  cutout: '60%',
+  cutout: '73%',
   plugins: {
     legend: {
-      position: 'right',
+      position: 'bottom',
       labels: {
         font: {
           size: 11
         },
-        boxWidth: 12,
+        usePointStyle: true,
+        pointStyle: 'circle',
+        boxWidth: 8,
+        boxHeight: 8,
         padding: 10
       }
     },
@@ -66,9 +69,9 @@ const chartOptions = {
         label: function (context) {
           const label = context.label || '';
           const value = context.raw || 0;
-          const total = context.dataset.data.reduce((a, b) => a + b, 0);
+          const total = context.dataset.data.reduce((a, b) => a + Number(b), 0);
           const percentage = Math.round((value / total) * 100);
-          return `${label}: ${percentage}% (${value.toLocaleString()})`;
+          return `${label}: ${percentage}% ($${value.toLocaleString()})`;
         }
       }
     }

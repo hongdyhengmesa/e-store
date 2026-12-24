@@ -1,5 +1,10 @@
 import { defineStore } from "pinia";
 
+export const pendingPayment = (order) =>
+  order?.orderTransactions?.find(
+    (tx) => tx.status === "pending_review" && ["khqr", "bank"].includes(tx.paymentMethod),
+  );
+
 export const useOrder = defineStore("orderStore", {
   state: () => ({
     orders: [],

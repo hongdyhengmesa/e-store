@@ -1,17 +1,26 @@
 <template>
-  <div>
-    <!-- Intro -->
-    <div class="auth-reveal mb-8">
-      <div class="mb-6 grid h-12 w-12 animate-auth-pop place-items-center rounded-2xl bg-gradient-to-br from-brand-500 to-violet-600 text-white shadow-glow">
-        <LockKeyhole :size="22" aria-hidden="true" />
+  <section v-if="demo" aria-live="polite">
+    <p class="eyebrow"><CircleCheck :size="18" /> Demo sign-in successful</p>
+    <h1 class="text-4xl font-extrabold">Welcome, Alex!</h1>
+    <p class="mt-3 text-sm leading-relaxed text-ink-600">This is a sample shopper profile. Leaving this preview ends the demo.</p>
+    <div class="my-7 rounded-2xl border border-brand-100 bg-brand-50 p-5">
+      <div class="flex items-center gap-3">
+        <span class="grid h-12 w-12 place-items-center rounded-full bg-brand-600 font-bold text-white">AC</span>
+        <div><h2 class="font-bold">Alex Chen</h2><p class="text-sm text-ink-600">alex@example.com</p></div>
       </div>
-      <p class="eyebrow">Welcome back</p>
-      <h1 class="font-display text-3xl font-bold leading-tight tracking-tight text-ink-900">
-        Sign in to your account
-      </h1>
-      <p class="mt-2.5 text-sm leading-relaxed text-ink-500">
-        Enter your details to pick up right where you left off.
-      </p>
+      <div class="mt-5 flex items-center gap-4 border-t border-brand-100 pt-5">
+        <img src="@/assets/store/headphones.webp" class="h-16 w-16 object-contain" alt="" />
+        <div><p class="text-xs font-semibold text-brand-700">Sample order · In transit</p>
+          <p class="mt-1 text-sm font-bold">Wireless headphones</p></div>
+      </div>
+    </div>
+    <router-link to="/products" class="btn-primary btn-lg w-full">Browse as guest <ArrowRight :size="18" /></router-link>
+    <button class="btn-ghost mt-3 w-full" @click="demo = false">Exit demo</button>
+  </section>
+  <div v-else>
+    <div class="mb-8">
+      <h1 class="text-4xl font-extrabold tracking-tight text-ink-900">Welcome back</h1>
+      <p class="mt-3 text-ink-500">Sign in to your E-Store account.</p>
     </div>
 
     <form @submit.prevent="handleSubmit" class="space-y-5">
@@ -71,7 +80,7 @@
         <label class="inline-flex cursor-pointer items-center gap-2.5 text-sm font-medium text-ink-600">
           <input v-model="remember" type="checkbox"
             class="h-4 w-4 rounded border-ink-300 accent-brand-600 focus:ring-brand-500" />
-          Remember me
+          Remember my email
         </label>
         <router-link :to="{ name: 'contactUsView' }"
           class="text-sm font-semibold text-brand-600 transition hover:text-brand-700">
@@ -96,6 +105,13 @@
       </p>
     </form>
 
+    <div class="my-5 flex items-center gap-4 text-sm text-ink-500">
+      <span class="h-px flex-1 bg-ink-200"></span>or<span class="h-px flex-1 bg-ink-200"></span>
+    </div>
+    <button type="button" class="btn-outline btn-lg w-full" :disabled="loading" @click="startDemo">
+      <MonitorPlay :size="19" /> Try demo login
+    </button>
+    <p class="mt-2 text-center text-xs text-ink-500">Preview a sample account without a password.</p>
     <p class="auth-reveal mt-7 text-center text-sm text-ink-500" style="--delay: 370ms">
       New to E-Store?
       <router-link to="/register" class="font-semibold text-brand-600 transition hover:text-brand-700">
@@ -103,17 +119,14 @@
       </router-link>
     </p>
 
-    <div class="auth-reveal mt-8 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-wider text-ink-400" style="--delay: 440ms">
-      <span class="h-px flex-1 bg-ink-200"></span>
-      Protected by secure checkout
-      <span class="h-px flex-1 bg-ink-200"></span>
-    </div>
   </div>
 </template>
 
 <script setup>
 import { onMounted, reactive, ref } from 'vue';
 import {
+  CircleCheck,
+  MonitorPlay,
   Mail,
   LockKeyhole,
   Eye,
@@ -148,6 +161,14 @@ onMounted(() => {
   }
 });
 
+const demo = ref(false);
+const startDemo = () => {
+  formData.password = '';
+  showPassword.value = false;
+  message.value = '';
+  demo.value = true;
+};
+
 const handleSubmit = async () => {
   message.value = '';
   loading.value = true;
@@ -167,7 +188,7 @@ const handleSubmit = async () => {
     }
     await router.push({ name: 'home' });
   } catch (err) {
-    message.value = err?.message || 'We couldn’t sign you in. Please try again.';
+    message.value = err instanceof SyntaxError ? 'Sign-in is unavailable right now. Please try again later.' : err?.message || 'We couldn’t sign you in. Please try again.';
   } finally {
     loading.value = false;
   }

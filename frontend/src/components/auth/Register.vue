@@ -1,17 +1,8 @@
 <template>
   <div>
-    <!-- Intro -->
-    <div class="auth-reveal mb-7">
-      <div class="mb-6 grid h-12 w-12 animate-auth-pop place-items-center rounded-2xl bg-gradient-to-br from-brand-500 to-violet-600 text-white shadow-glow">
-        <UserPlus :size="22" aria-hidden="true" />
-      </div>
-      <p class="eyebrow">Get started</p>
-      <h1 class="font-display text-3xl font-bold leading-tight tracking-tight text-ink-900">
-        Create your account
-      </h1>
-      <p class="mt-2.5 text-sm leading-relaxed text-ink-500">
-        Join E-Store in a few simple steps — it only takes a minute.
-      </p>
+    <div class="mb-7">
+      <h1 class="text-3xl font-extrabold sm:text-4xl">Create your account</h1>
+      <p class="mt-3 text-ink-500">Join E-Store to save items and track orders.</p>
     </div>
 
     <form @submit.prevent="handleSubmit" class="space-y-4">
@@ -175,7 +166,6 @@
 <script setup>
 import { computed, reactive, ref } from 'vue';
 import {
-  UserPlus,
   UserRound,
   Mail,
   LockKeyhole,

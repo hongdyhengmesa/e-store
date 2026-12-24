@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-6">
-    <PageHeader title="Settings" subtitle="Update your account details and review what your role can access.">
+    <PageHeader title="Settings" subtitle="Manage your profile, password and account access.">
       <template #actions>
         <span class="chip" :class="roleInfo.chip">{{ roleInfo.label }}</span>
       </template>
@@ -22,10 +22,18 @@
     <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
       <!-- Left column: editable forms -->
       <div class="space-y-5 lg:col-span-2">
+        <div class="card flex gap-1 p-1.5">
+          <button v-for="tab in sections" :key="tab.id" type="button" :aria-pressed="section === tab.id"
+            class="flex flex-1 items-center justify-center gap-2 rounded-xl px-2 py-3 text-sm font-semibold transition-colors"
+            :class="section === tab.id ? 'bg-brand-50 text-brand-700' : 'text-ink-600 hover:bg-ink-50'"
+            @click="section = tab.id">
+            <component :is="tab.icon" :size="17" /> {{ tab.label }}
+          </button>
+        </div>
         <!-- Profile -->
-        <section class="card p-5 sm:p-6">
+        <section v-show="section === 'profile'" class="card p-5 sm:p-6">
           <div class="mb-5 border-b border-ink-100 pb-4">
-            <h2 class="font-display text-base font-bold text-ink-900">Profile Settings</h2>
+            <h2 class="font-display text-base font-bold text-ink-900">Profile details</h2>
             <p class="mt-1 text-xs text-ink-500">Update the details shown on your account.</p>
           </div>
 
@@ -57,7 +65,7 @@
             </div>
 
             <div class="flex flex-col gap-3 pt-1 sm:flex-row sm:justify-end">
-              <button type="button" class="btn-secondary btn-sm" @click="resetProfile">Reset</button>
+              <button type="button" class="btn-outline btn-sm" @click="resetProfile">Reset</button>
               <button type="submit" class="btn-primary btn-sm" :disabled="profileStore.loading">
                 {{ profileStore.loading ? 'Saving…' : 'Save profile' }}
               </button>
@@ -66,9 +74,9 @@
         </section>
 
         <!-- Password -->
-        <section class="card p-5 sm:p-6">
+        <section v-show="section === 'password'" class="card p-5 sm:p-6">
           <div class="mb-5 border-b border-ink-100 pb-4">
-            <h2 class="font-display text-base font-bold text-ink-900">Change Password</h2>
+            <h2 class="font-display text-base font-bold text-ink-900">Change password</h2>
             <p class="mt-1 text-xs text-ink-500">Use at least 6 characters for your new password.</p>
           </div>
 
@@ -134,10 +142,13 @@
             <h2 class="font-display text-base font-bold text-ink-900">Access &amp; permissions</h2>
           </div>
 
-          <p class="text-sm text-ink-600">
-            Signed in as <span class="font-semibold text-ink-900">{{ displayName }}</span>
-          </p>
-          <p class="mt-1 text-xs text-ink-500">{{ roleInfo.description }}</p>
+          <div class="flex items-center gap-3 rounded-xl bg-ink-50 p-3">
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-100 font-bold uppercase text-brand-700">{{ displayName.slice(0, 1) }}</span>
+            <div class="min-w-0">
+              <p class="truncate text-sm font-semibold">{{ displayName }}</p>
+              <p class="mt-1 text-xs text-ink-600">{{ roleInfo.description }}</p>
+            </div>
+          </div>
 
           <div class="mt-4 border-t border-ink-100 pt-4">
             <p class="mb-3 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-400">
@@ -156,19 +167,16 @@
           </p>
         </section>
 
-        <section class="card border-red-100 p-5 sm:p-6">
-          <div class="mb-3 flex items-center gap-2">
-            <AlertTriangle :size="18" class="text-red-600" />
-            <h2 class="font-display text-base font-bold text-ink-900">Danger zone</h2>
-          </div>
-          <p class="text-sm leading-relaxed text-ink-500">
+        <details class="card border-red-100 p-5 sm:p-6">
+          <summary class="cursor-pointer text-sm font-semibold text-red-700">Account deletion</summary>
+          <p class="mt-3 text-sm leading-relaxed text-ink-500">
             Deleting your account signs you out immediately and cannot be undone.
           </p>
           <button type="button" class="btn-outline btn-sm mt-4 !border-red-200 !text-red-600 hover:!bg-red-50"
             @click="confirmDelete">
             Delete account
           </button>
-        </section>
+        </details>
       </div>
     </div>
   </div>
@@ -177,7 +185,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Check, ShieldCheck, AlertTriangle } from 'lucide-vue-next'
+import { UserRound, KeyRound, Check, ShieldCheck } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 import { useProfile } from '@/stores/profile'
 import { ROLES, roleMeta } from '@/constants/roles'
@@ -185,6 +193,11 @@ import { PERMISSIONS, PERMISSION_LABELS, permissionsForRole } from '@/constants/
 import { toast } from '@/utils/toast'
 import PageHeader from '@/components/admin/PageHeader.vue'
 
+const section = ref('profile')
+const sections = [
+  { id: 'profile', label: 'Profile', icon: UserRound },
+  { id: 'password', label: 'Password', icon: KeyRound },
+]
 const authStore = useAuthStore()
 const profileStore = useProfile()
 const router = useRouter()

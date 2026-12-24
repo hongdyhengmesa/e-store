@@ -41,8 +41,8 @@ services:
       # Placeholder is enough to boot; supply a real test key for payments
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-sk_test_00000000000000000000000000000000}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
-    ports:
-      - "3000:3000"
+    # No host port needed: frontend nginx proxies /api, /uploads, /images and
+    # /categories to backend:3000 over the Compose network.
     volumes:
       - uploads:/app/uploads
 

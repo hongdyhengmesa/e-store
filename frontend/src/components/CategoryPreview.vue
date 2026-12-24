@@ -1,70 +1,53 @@
 <template>
-  <section class="section bg-white">
-    <div class="container-page">
-      <div class="mb-10 sm:mb-12">
-        <span class="eyebrow">Explore the collection</span>
-        <h2 class="section-title">Shop by Category</h2>
-        <p class="section-subtitle">Browse our wide selection and find exactly what you're looking for.</p>
-      </div>
-
-      <!-- Loading State -->
-      <div v-if="categoryStore.loading" class="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-        <div v-for="i in 6" :key="i" class="skeleton aspect-[4/3] rounded-2xl"></div>
-      </div>
-
-      <!-- Categories Grid -->
-      <div v-else-if="categoryStore.categories?.length > 0" class="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-        <router-link
-          v-for="category in categoryStore.categories"
-          :key="category.id"
-          :to="{name:'categoryView', params: { catName: category.name } }"
-          class="card-hover group relative block overflow-hidden rounded-2xl bg-ink-100 shadow-soft"
-        >
-          <!-- Image Container -->
-          <div class="img-fallback relative aspect-[4/3] w-full overflow-hidden">
-            <img
-              :src="category.image"
-              :alt="category.name"
-              class="h-full w-full object-cover transition-transform duration-500 ease-smooth group-hover:scale-110"
-            />
-
-            <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-ink-900/85 via-ink-900/10 to-transparent"></div>
-            <div aria-hidden="true" class="absolute inset-0 bg-brand-900/20 opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
-          </div>
-
-          <!-- Content -->
-          <div class="absolute inset-x-0 bottom-0 p-5 text-white sm:p-6">
-            <h3 class="font-display text-xl font-bold sm:text-2xl">{{ category.name }}</h3>
-            <p class="mt-1 text-sm text-ink-100">{{ category.description }}</p>
-            <span class="chip mt-4 bg-white/15 text-white backdrop-blur-sm">Shop Now &rarr;</span>
-          </div>
-        </router-link>
-      </div>
-
-      <!-- Empty State -->
-      <div v-else class="card p-12 text-center">
-        <p class="text-lg text-ink-500">No categories available</p>
-      </div>
+  <section class="container-page pb-8 pt-10 sm:pt-12">
+    <div class="mb-6 flex items-center justify-between gap-2">
+      <h2 class="text-xl font-extrabold sm:text-3xl">Shop by category</h2>
+      <router-link to="/products" class="flex items-center gap-2 text-sm font-semibold text-brand-600 hover:underline">
+        View all <ArrowRight :size="17" />
+      </router-link>
+    </div>
+    <div class="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+      <router-link v-for="(item, i) in items" :key="item.name"
+        :to="{ name: 'products', query: { category: item.name } }"
+        :class="colors[i % colors.length]"
+        class="group relative flex h-40 flex-col overflow-hidden rounded-2xl p-4 sm:h-56 sm:p-6">
+        <div class="flex items-center justify-between gap-1">
+          <h3 class="text-[13px] font-bold sm:text-xl">{{ item.label || item.name }}</h3>
+          <span class="hidden min-[370px]:grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/80 transition group-hover:bg-brand-600 group-hover:text-white sm:h-8 sm:w-8">
+            <ArrowUpRight :size="17" />
+          </span>
+        </div>
+        <img v-if="item.image" :src="item.image" alt=""
+          class="absolute left-1/2 top-[34%] h-[61%] w-[80%] -translate-x-1/2 object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
+          :style="{ scale: item.scale, filter: item.filter, top: item.top, transformOrigin: '0 50%' }" />
+        <Boxes v-else class="m-auto text-ink-500" :size="56" />
+      </router-link>
     </div>
   </section>
 </template>
 
 <script setup>
-import { useCategory } from '@/stores/categories';
-import { useRoute, useRouter } from 'vue-router';
-import { onMounted } from 'vue';
+import { computed } from 'vue'
+import { ArrowRight, ArrowUpRight, Boxes } from 'lucide-vue-next'
+import { useCategory } from '@/stores/categories'
+import laptop from '@/assets/store/apple-macbook-pro-16-front.webp'
+import phone from '@/assets/store/samsung-galaxy-s25-ultra-front.webp'
+import mouse from '@/assets/image/mouse.png'
+import monitor from '@/assets/store/msi-mag32cq-front.webp'
 
-const route = useRoute();
-const router = useRouter();
-const categoryStore = useCategory();
-
-onMounted(async () => {
-  if (!categoryStore.categories?.length) {
-    try {
-      await categoryStore.fetchAllCategories();
-    } catch (e) {
-      console.error('Failed to load categories:', e);
-    }
-  }
-});
+const store = useCategory()
+const colors = ['bg-[#eaf1ff]', 'bg-[#f1edff]', 'bg-[#fff1e3]', 'bg-[#e3f6f3]']
+const artwork = [
+  { name: 'Laptop', match: /^laptops?$/i, label: 'Laptops', image: laptop, filter: 'brightness(1.04)' },
+  { name: 'SmartPhone', match: /^smartphones?$/i, label: 'Smartphones', image: phone },
+  { name: 'Peripheral', match: /^(peripherals?|accessories)$/i, label: 'Accessories', image: mouse, scale: 1.26 },
+  { name: 'Pc Hardware', match: /^pc hardware$/i, label: 'PC hardware', image: monitor, scale: 1.42, top: '29%' },
+]
+const items = computed(() => {
+  if (!store.categories.length) return artwork
+  return store.categories.map(category => {
+    const art = artwork.find(item => item.match.test(category.name))
+    return art ? { ...art, name: category.name } : category
+  })
+})
 </script>

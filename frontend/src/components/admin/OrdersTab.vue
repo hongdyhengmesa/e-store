@@ -2,7 +2,7 @@
   <div class="space-y-6">
     <PageHeader title="Orders" subtitle="Track and review customer orders.">
       <template #actions>
-        <button class="btn-secondary btn-sm" type="button" @click="orderStore.getAdminOrders()">
+        <button class="btn-outline btn-sm" type="button" :disabled="orderStore.loading" @click="orderStore.getAdminOrders()">
           <RefreshCw :size="15" />
           Refresh
         </button>
@@ -10,7 +10,7 @@
     </PageHeader>
 
     <!-- Stats Cards -->
-    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+    <div class="compact-metrics grid gap-2 sm:grid-cols-3 sm:gap-4">
       <StatCard title="Total Orders" :value="orderStore.orders.length" change="All orders" icon="ShoppingCart"
         icon-color="blue" />
       <StatCard title="Revenue" :value="formatMoney(orderStore.totalRevenue)" change="From paid orders" icon="DollarSign"
@@ -30,13 +30,14 @@
     <div class="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
       <div class="relative w-full sm:max-w-xs">
         <Search class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" :size="18" />
-        <input v-model="search" type="search" placeholder="Search order ID or customer..."
+        <input v-model="search" type="search" aria-label="Search orders" placeholder="Search order ID or customer…"
           class="input pl-10" />
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <select v-model="statusFilter" class="input w-auto py-2 text-sm">
+        <select v-model="statusFilter" aria-label="Filter orders" class="input w-auto py-2 text-sm">
           <option value="all">All statuses</option>
-          <option v-for="status in statusOptions" :key="status" :value="status">{{ status }}</option>
+          <option value="review">Payment review</option>
+          <option v-for="status in statusOptions" :key="status" :value="status">{{ formatStatus(status) }}</option>
         </select>
         <button v-if="hasFilters" type="button" class="btn-ghost btn-sm" @click="clearFilters">Clear</button>
       </div>
@@ -64,12 +65,12 @@
         :title="hasFilters ? 'No matching orders' : 'No orders yet'"
         :description="hasFilters ? 'Try a different search or status.' : 'Customer orders will appear here once they are placed.'"
       >
-        <button v-if="hasFilters" type="button" class="btn-secondary btn-sm" @click="clearFilters">Clear filters</button>
+        <button v-if="hasFilters" type="button" class="btn-outline btn-sm" @click="clearFilters">Clear filters</button>
       </EmptyState>
 
       <!-- Data -->
-      <div v-else class="overflow-x-auto">
-        <table class="w-full min-w-[720px] text-sm">
+      <div v-else class="admin-table-wrap overflow-x-auto">
+        <table class="admin-table w-full min-w-[720px] text-sm">
           <thead class="bg-ink-50/80 text-left text-[11px] font-bold uppercase tracking-[0.12em] text-ink-500">
             <tr>
               <th class="px-5 py-3 sm:px-6">Order ID</th>
@@ -83,21 +84,22 @@
           <tbody class="divide-y divide-ink-100">
             <tr v-for="order in paginatedOrders" :key="order.id" class="transition-colors hover:bg-brand-50/40">
               <td class="px-5 py-4 font-semibold text-ink-800 sm:px-6">#{{ order.id }}</td>
-              <td class="px-5 py-4 text-ink-600 sm:px-6">
+              <td data-label="Customer" class="px-5 py-4 text-ink-600 sm:px-6">
                 {{ order.userOrder?.username || order.userOrder?.email || 'N/A' }}
               </td>
-              <td class="px-5 py-4 font-semibold text-ink-900 sm:px-6">{{ formatMoney(order.totalAmount) }}</td>
-              <td class="px-5 py-4 sm:px-6">
-                <span :class="['chip', statusClasses[order.status] || 'bg-ink-100 text-ink-600']">
+              <td data-label="Amount" class="px-5 py-4 font-semibold text-ink-900 sm:px-6">{{ formatMoney(order.totalAmount) }}</td>
+              <td data-label="Status" class="px-5 py-4 sm:px-6">
+                <span v-if="pendingPayment(order)" class="chip bg-amber-50 text-amber-800">Payment review</span>
+                <span v-else :class="['chip', statusClasses[order.status] || 'bg-ink-100 text-ink-600']">
                   {{ formatStatus(order.status) }}
                 </span>
               </td>
-              <td class="px-5 py-4 text-ink-600 sm:px-6">{{ formatDate(order.createdAt) }}</td>
-              <td class="px-5 py-4 sm:px-6">
+              <td data-label="Date" class="px-5 py-4 text-ink-600 sm:px-6">{{ formatDate(order.createdAt) }}</td>
+              <td data-label="Actions" class="px-5 py-4 sm:px-6">
                 <button type="button"
                   class="text-sm font-semibold text-brand-600 transition-colors hover:text-brand-700"
                   @click="openDetails(order)">
-                  View Details
+                  View details
                 </button>
               </td>
             </tr>
@@ -105,7 +107,7 @@
         </table>
 
         <div class="flex flex-col gap-3 border-t border-ink-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p class="text-xs text-ink-400">
+          <p class="text-xs text-ink-500">
             Showing
             <span class="font-semibold text-ink-600">{{ rangeStart }}–{{ rangeEnd }}</span>
             of {{ filteredOrders.length }} orders
@@ -130,7 +132,7 @@
               :class="[
                 'grid h-9 w-9 place-items-center rounded-xl text-xs font-semibold transition-all duration-200',
                 page === currentPage
-                  ? 'bg-ink-900 text-white shadow-soft'
+                  ? 'bg-brand-600 text-white shadow-sm'
                   : 'text-ink-500 hover:bg-brand-50 hover:text-brand-700',
               ]"
               :aria-label="`Page ${page}`"
@@ -156,13 +158,9 @@
     </div>
 
     <!-- Details Modal -->
-    <div v-if="selectedOrder" class="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/50 p-4 backdrop-blur-[2px]"
-      @click.self="closeDetails">
-      <div class="card relative max-h-[90vh] w-full max-w-3xl overflow-y-auto p-5 shadow-lift sm:p-6">
-        <button type="button" class="btn-ghost absolute right-3 top-3 !p-2" @click="closeDetails"
-          aria-label="Close"><X :size="18" /></button>
-        <h2 class="mb-5 font-display text-xl font-bold text-ink-900">Order #{{ selectedOrder.id }}</h2>
-
+    <AdminDialog v-if="selectedOrder" :title="`Order #${selectedOrder.id}`"
+      :icon="ShoppingBag" width="max-w-3xl" :busy="reviewBusy" @close="closeDetails">
+      <div class="p-5 sm:p-6">
         <div class="mb-5 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
           <div>
             <p class="font-semibold text-ink-800">Customer</p>
@@ -193,8 +191,8 @@
         </div>
 
         <div class="overflow-hidden rounded-xl border border-ink-100">
-          <div class="overflow-x-auto">
-            <table class="w-full min-w-[420px] text-sm">
+          <div class="admin-table-wrap overflow-x-auto">
+            <table class="admin-table w-full min-w-[420px] text-sm">
               <thead class="bg-ink-50/80 text-left text-[11px] font-bold uppercase tracking-[0.12em] text-ink-500">
                 <tr>
                   <th class="px-4 py-2.5">Product</th>
@@ -205,8 +203,8 @@
               <tbody class="divide-y divide-ink-100">
                 <tr v-for="item in selectedOrder.orderItems || []" :key="item.id">
                   <td class="px-4 py-3 font-medium text-ink-800">{{ item.orderProduct?.name || 'Product' }}</td>
-                  <td class="px-4 py-3 text-ink-600">{{ item.quantity }}</td>
-                  <td class="px-4 py-3 text-ink-800">{{ formatMoney(item.price) }}</td>
+                  <td data-label="Qty" class="px-4 py-3 text-ink-600">{{ item.quantity }}</td>
+                  <td data-label="Price" class="px-4 py-3 text-ink-800">{{ formatMoney(item.price) }}</td>
                 </tr>
                 <tr v-if="!selectedOrder.orderItems || selectedOrder.orderItems.length === 0">
                   <td class="px-4 py-6 text-center text-ink-400" colspan="3">No items found</td>
@@ -226,14 +224,16 @@
                 {{ formatMoney(pendingManualTransaction.totalAmount) }}
               </p>
             </div>
-            <span class="chip bg-amber-100 text-amber-700">pending_review</span>
+            <span class="chip bg-amber-100 text-amber-700">Pending review</span>
           </div>
 
-          <a :href="pendingManualTransaction.proofUrl" target="_blank" rel="noopener"
+          <a v-if="pendingManualTransaction.proofUrl" :href="pendingManualTransaction.proofUrl" target="_blank" rel="noopener"
             class="block overflow-hidden rounded-lg border border-ink-100 bg-white">
-            <img :src="pendingManualTransaction.proofUrl" alt="Customer payment slip"
+            <p v-if="proofError" class="p-4 text-center text-sm font-medium text-brand-700">Open original payment slip ↗</p>
+            <img v-else @error="proofError = true" :src="pendingManualTransaction.proofUrl" alt="Customer payment slip"
               class="mx-auto max-h-72 w-full object-contain" />
           </a>
+          <p v-else class="rounded-lg bg-white p-4 text-sm text-ink-600">No payment slip attached.</p>
 
           <p v-if="reviewError" role="alert" class="mt-3 text-xs font-medium text-red-600">{{ reviewError }}</p>
 
@@ -255,15 +255,17 @@
           </p>
         </div>
       </div>
-    </div>
+    </AdminDialog>
   </div>
 </template>
 
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
-import { CheckCircle2, XCircle, Loader2, Search, RefreshCw, X, ChevronLeft, ChevronRight } from 'lucide-vue-next'
-import { useOrder } from '@/stores/order'
+import { ShoppingBag, CheckCircle2, XCircle, Loader2, Search, RefreshCw, ChevronLeft, ChevronRight } from 'lucide-vue-next'
+import { useRoute, useRouter } from 'vue-router'
+import { pendingPayment, useOrder } from '@/stores/order'
 
+import AdminDialog from './AdminDialog.vue'
 import PageHeader from '@/components/admin/PageHeader.vue'
 import EmptyState from '@/components/admin/EmptyState.vue'
 import StatCard from './StatCard.vue'
@@ -272,8 +274,14 @@ const orderStore = useOrder()
 const selectedOrder = ref(null)
 const reviewBusy = ref(false)
 const reviewError = ref(null)
+const proofError = ref(false)
 const search = ref('')
-const statusFilter = ref('all')
+const route = useRoute()
+const router = useRouter()
+const statusFilter = computed({
+  get: () => route.query.status || 'all',
+  set: (status) => router.replace({ query: { ...route.query, status: status === 'all' ? undefined : status } }),
+})
 const currentPage = ref(1)
 
 const statusOptions = ['paid', 'processing', 'pending', 'shipped', 'delivered', 'cancelled']
@@ -283,7 +291,9 @@ const hasFilters = computed(() => Boolean(search.value.trim()) || statusFilter.v
 const filteredOrders = computed(() => {
   const term = search.value.trim().toLowerCase()
   return (orderStore.orders || []).filter((order) => {
-    if (statusFilter.value !== 'all' && order.status !== statusFilter.value) return false
+    if (statusFilter.value === 'review') {
+      if (!pendingPayment(order)) return false
+    } else if (statusFilter.value !== 'all' && order.status !== statusFilter.value) return false
     if (!term) return true
     const customer = `${order.userOrder?.username || ''} ${order.userOrder?.email || ''}`.toLowerCase()
     return String(order.id).includes(term) || customer.includes(term)
@@ -334,18 +344,14 @@ const clearFilters = () => {
 }
 
 // The slip awaiting admin decision, if any.
-const pendingManualTransaction = computed(() => {
-  const transactions = selectedOrder.value?.orderTransactions || []
-  return transactions.find(
-    (tx) => tx.status === 'pending_review' && ['khqr', 'bank'].includes(tx.paymentMethod),
-  ) || null
-})
+const pendingManualTransaction = computed(() => pendingPayment(selectedOrder.value))
 
 onMounted(() => {
   orderStore.getAdminOrders()
 })
 
 const openDetails = (order) => {
+  proofError.value = false
   reviewError.value = null
   selectedOrder.value = order
 }
@@ -392,7 +398,7 @@ const formatDate = (dateString) => {
 
 const formatMoney = (value) => `$${Number(value || 0).toFixed(2)}`
 
-const formatStatus = (status) => (status || 'unknown').replaceAll('_', ' ')
+const formatStatus = (status) => (status || 'unknown').replaceAll('_', ' ').replace(/^./, c => c.toUpperCase())
 
 const formatMethod = (method) => {
   if (!method) return 'N/A'

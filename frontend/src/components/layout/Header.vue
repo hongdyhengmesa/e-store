@@ -3,11 +3,11 @@
     class="fixed inset-x-0 top-0 z-50 border-b border-ink-100 bg-white/90 backdrop-blur-xl transition-shadow duration-300"
     :class="scrolled ? 'shadow-soft' : ''"
   >
-    <div class="container-page flex h-[72px] items-center justify-between gap-4">
+    <div class="container-page flex h-[72px] items-center justify-between gap-1 sm:gap-4">
       <!-- Logo -->
-      <router-link to="/app" class="group flex shrink-0 items-center gap-2.5" @click="closeMobileMenu">
+      <router-link :to="authStore.isAuthenticated ? '/app' : '/'" class="group flex shrink-0 items-center gap-2.5" @click="closeMobileMenu">
         <span
-          class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-glow transition-transform duration-300 group-hover:-rotate-6"
+          class="grid h-9 w-9 place-items-center rounded-xl bg-brand-600 text-white transition-transform duration-300 group-hover:-rotate-6"
         >
           <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 11H4L5 9z" />
@@ -18,7 +18,8 @@
 
       <!-- Desktop navigation -->
       <nav class="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
-        <router-link to="/app" class="nav-link" @click="closeMobileMenu">Home</router-link>
+        <router-link :to="authStore.isAuthenticated ? '/app' : '/'" class="nav-link" @click="closeMobileMenu">Home</router-link>
+        <router-link to="/products" class="nav-link" @click="closeMobileMenu">Shop</router-link>
 
         <div class="group relative" @mouseleave="categoriesOpen = false">
           <button
@@ -46,7 +47,7 @@
                 <router-link
                   v-for="cat in categoriesStore.categories"
                   :key="cat.id"
-                  :to="{ name: 'categoryView', params: { catName: cat.name } }"
+                  :to="{ name: 'products', query: { category: cat.name } }"
                   class="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-ink-600 transition hover:bg-brand-50 hover:text-brand-700"
                   @click="categoriesOpen = false"
                 >
@@ -71,29 +72,28 @@
       <div class="flex items-center gap-0.5 sm:gap-1.5">
         <button
           type="button"
-          class="icon-btn"
+          class="flex h-10 items-center gap-3 rounded-full px-2 text-ink-600 hover:text-brand-600 xl:w-56 xl:bg-ink-50 xl:px-4 xl:ring-1 xl:ring-ink-200"
           aria-label="Search products"
           @click="toggleSearch"
         >
-          <Search :size="19" />
+          <Search :size="19" /><span class="hidden text-sm xl:inline">Search products...</span>
         </button>
 
+        <router-link v-if="!authStore.isAuthenticated" to="/login"
+          class="ml-1 inline-flex h-10 items-center gap-2 rounded-full bg-brand-600 px-3 text-sm font-semibold text-white hover:bg-brand-700 sm:ml-3 sm:px-5">
+          <User :size="17" class="hidden sm:block" /> Sign in
+        </router-link>
         <!-- User menu -->
-        <div class="relative hidden sm:block" @mouseleave="userOpen = false">
+        <div v-else class="relative hidden sm:block" @mouseleave="userOpen = false">
           <button type="button" class="icon-btn" aria-label="Account" @click="userOpen = !userOpen">
             <User :size="19" />
           </button>
           <transition name="dropdown">
             <div v-show="userOpen" class="absolute right-0 top-full z-50 w-48 pt-2">
               <div class="overflow-hidden rounded-2xl border border-ink-100 bg-white p-1.5 shadow-card">
-                <template v-if="!authStore.isAuthenticated">
-                  <router-link to="/login" class="menu-item" @click="userOpen = false">Login</router-link>
-                  <router-link to="/register" class="menu-item" @click="userOpen = false">Create account</router-link>
-                </template>
-                <template v-else>
                   <router-link to="/app/profile" class="menu-item" @click="userOpen = false">My profile</router-link>
                   <button type="button" class="menu-item w-full text-left text-rose-600" @click="handleLogout">Logout</button>
-                </template>
+
               </div>
             </div>
           </transition>
@@ -118,7 +118,7 @@
         <!-- Mobile menu toggle -->
         <button
           type="button"
-          class="icon-btn lg:hidden"
+          class="icon-btn lg:!hidden"
           :aria-label="mobileMenuOpen ? 'Close menu' : 'Open menu'"
           @click="toggleMobileMenu"
         >
@@ -184,13 +184,14 @@
     <transition name="slide-panel">
       <div v-if="mobileMenuOpen" class="border-t border-ink-100 bg-white lg:hidden">
         <nav class="container-page flex flex-col py-3" aria-label="Mobile navigation">
-          <router-link to="/app" class="mobile-link" @click="closeMobileMenu">Home</router-link>
+          <router-link :to="authStore.isAuthenticated ? '/app' : '/'" class="mobile-link" @click="closeMobileMenu">Home</router-link>
+          <router-link to="/products" class="mobile-link" @click="closeMobileMenu">Shop</router-link>
 
           <p class="px-3 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wider text-ink-400">Categories</p>
           <router-link
             v-for="cat in categoriesStore.categories"
             :key="cat.id"
-            :to="{ name: 'categoryView', params: { catName: cat.name } }"
+            :to="{ name: 'products', query: { category: cat.name } }"
             class="mobile-link"
             @click="closeMobileMenu"
           >{{ cat.name }}</router-link>
@@ -247,14 +248,7 @@ onMounted(async () => {
   handleScroll()
   window.addEventListener('scroll', handleScroll, { passive: true })
   if (authStore.isAuthenticated) await cartStore.getCart()
-  try {
-    await Promise.all([
-      categoriesStore.fetchAllCategories(),
-      categoriesStore.fetchCategories(),
-    ])
-  } catch (e) {
-    /* categories will retry on the pages that need them */
-  }
+  if (!categoriesStore.categories.length) await categoriesStore.fetchAllCategories()
 })
 
 onUnmounted(() => window.removeEventListener('scroll', handleScroll))
@@ -313,6 +307,9 @@ const onImageError = (event) => {
 </script>
 
 <style scoped>
+.nav-link.router-link-exact-active {
+  @apply text-brand-600;
+}
 .nav-link {
   @apply rounded-lg px-3.5 py-2 text-sm font-semibold text-ink-600 transition-colors duration-200 hover:bg-brand-50 hover:text-brand-700;
 }

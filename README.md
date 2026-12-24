@@ -12,7 +12,7 @@ docker compose up --build
 ```
 
 - App: <http://localhost:5173>
-- API: <http://localhost:3000>
+- API: <http://localhost:5173/api> (proxied to the backend container; port 3000 is not published to the host)
 - PostgreSQL: `localhost:5433` (user `postgres`, password `rootpassword`, database `ecommerce`)
 
 On first start the backend container waits for PostgreSQL, runs migrations and seeders, then starts the API. Data lives in the `postgres-data` volume and uploads in the `uploads` volume, so it survives restarts. Use `docker compose down` to stop, and `docker compose down -v` to erase the data and start fresh.
@@ -25,7 +25,7 @@ docker compose exec backend npx sequelize-cli db:seed:all
 
 To follow logs: `docker compose logs -f backend` (or `frontend`, `db`).
 
-> Stop any local `npm run dev` servers first — they use ports 3000 and 5173.
+> Stop the local frontend `npm run dev` server first — it uses port 5173, which would otherwise shadow the Docker app at <http://localhost:5173>. (The Docker API is reached through the frontend proxy, so a local backend on port 3000 does not conflict.)
 
 ## Quick start (without Docker)
 

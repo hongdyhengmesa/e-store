@@ -12,7 +12,7 @@
           @click="bannerStore.fetchBanners()"
         >
           <RefreshCw :size="16" :class="bannerStore.loading ? 'animate-spin' : ''" />
-          <span class="hidden sm:inline">Refresh</span>
+          <span>Refresh</span>
         </button>
         <button
           v-if="canManageBanners"
@@ -25,36 +25,9 @@
       </template>
     </PageHeader>
 
-    <!-- Overview -->
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      <div
-        v-for="stat in stats"
-        :key="stat.label"
-        class="card group relative overflow-hidden p-5 transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:shadow-card"
-      >
-        <div
-          :class="[
-            'pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full opacity-60 blur-2xl transition-opacity group-hover:opacity-100',
-            stat.glow,
-          ]"
-        ></div>
-        <div class="relative flex items-start justify-between gap-3">
-          <div class="min-w-0">
-            <p class="truncate text-[11px] font-bold uppercase tracking-[0.12em] text-ink-400">
-              {{ stat.label }}
-            </p>
-            <p class="mt-2 font-display text-3xl font-bold leading-none text-ink-900">
-              {{ stat.value }}
-            </p>
-            <p class="mt-2 truncate text-xs text-ink-400">{{ stat.hint }}</p>
-          </div>
-          <span
-            :class="['grid h-11 w-11 shrink-0 place-items-center rounded-2xl', stat.iconClass]"
-          >
-            <component :is="stat.icon" :size="20" />
-          </span>
-        </div>
-      </div>
+    <div class="compact-metrics grid gap-2 sm:grid-cols-3 sm:gap-4">
+      <StatCard v-for="stat in stats" :key="stat.label" :title="stat.label" :value="stat.value"
+        :change="stat.hint" :icon="stat.icon" :icon-color="stat.color" />
     </div>
 
     <!-- Error -->
@@ -102,7 +75,7 @@
 
         <div class="flex flex-wrap items-center gap-2">
           <div class="relative">
-            <select v-model="statusFilter" class="input appearance-none py-2 pr-9 text-sm">
+            <select v-model="statusFilter" aria-label="Filter banners" class="input appearance-none py-2 pr-9 text-sm">
               <option value="all">All statuses</option>
               <option value="active">Active</option>
               <option value="inactive">Inactive</option>
@@ -142,7 +115,7 @@
             : 'Create a banner to feature it on the storefront.'
         "
       >
-        <button v-if="hasFilters" type="button" class="btn-secondary btn-sm" @click="clearFilters">
+        <button v-if="hasFilters" type="button" class="btn-outline btn-sm" @click="clearFilters">
           Clear filters
         </button>
         <button
@@ -155,8 +128,8 @@
         </button>
       </EmptyState>
 
-      <div v-else class="overflow-x-auto">
-        <table class="w-full min-w-[720px] text-left text-sm">
+      <div v-else class="admin-table-wrap overflow-x-auto">
+        <table class="admin-table w-full min-w-[720px] text-left text-sm">
           <thead class="bg-ink-50/70 text-[11px] font-bold uppercase tracking-[0.12em] text-ink-500">
             <tr>
               <th class="px-5 py-3.5 sm:px-6">Image</th>
@@ -175,26 +148,27 @@
               class="transition-colors duration-200 hover:bg-brand-50/40"
             >
               <td class="px-5 py-4 sm:px-6">
-                <div class="grid h-12 w-20 place-items-center overflow-hidden rounded-lg bg-ink-50 ring-1 ring-ink-100">
-                  <img
+                <div class="banner-thumbnail grid h-14 w-24 place-items-center overflow-hidden rounded-lg bg-ink-50 ring-1 ring-ink-100">
+                  <Images v-if="!b.image_url || failedImages.has(b.image_url)" :size="24" class="text-ink-400" />
+                  <img v-else
                     :src="bannerImage(b.image_url)"
                     :alt="b.title"
                     class="h-full w-full object-cover"
-                    @error="(e) => (e.target.style.visibility = 'hidden')"
+                    @error="failedImages.add(b.image_url)"
                   />
                 </div>
               </td>
 
-              <td class="px-5 py-4 font-semibold text-ink-800 sm:px-6">{{ b.title }}</td>
+              <td data-label="Title" class="px-5 py-4 font-semibold text-ink-800 sm:px-6">{{ b.title }}</td>
 
-              <td class="px-5 py-4 sm:px-6">
+              <td data-label="Link" class="px-5 py-4 sm:px-6">
                 <span v-if="b.link" class="chip max-w-[180px] truncate bg-ink-50 text-ink-600">
                   {{ b.link }}
                 </span>
                 <span v-else class="text-xs text-ink-300">—</span>
               </td>
 
-              <td class="px-5 py-4 sm:px-6">
+              <td data-label="Status" class="px-5 py-4 sm:px-6">
                 <span
                   :class="[
                     'chip',
@@ -213,9 +187,9 @@
                 </span>
               </td>
 
-              <td class="px-5 py-4 text-ink-600 sm:px-6">{{ b.position }}</td>
+              <td data-label="Position" class="px-5 py-4 text-ink-600 sm:px-6">{{ b.position }}</td>
 
-              <td class="px-5 py-4 sm:px-6">
+              <td data-label="Actions" class="px-5 py-4 sm:px-6">
                 <div v-if="canManageBanners" class="flex items-center justify-end gap-2">
                   <button
                     type="button"
@@ -243,7 +217,7 @@
         </table>
 
         <div class="flex flex-col gap-3 border-t border-ink-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p class="text-xs text-ink-400">
+          <p class="text-xs text-ink-500">
             Showing
             <span class="font-semibold text-ink-600">{{ rangeStart }}–{{ rangeEnd }}</span>
             of {{ filteredBanners.length }} banners
@@ -268,7 +242,7 @@
               :class="[
                 'grid h-9 w-9 place-items-center rounded-xl text-xs font-semibold transition-all duration-200',
                 page === currentPage
-                  ? 'bg-ink-900 text-white shadow-soft'
+                  ? 'bg-brand-600 text-white shadow-sm'
                   : 'text-ink-500 hover:bg-brand-50 hover:text-brand-700',
               ]"
               :aria-label="`Page ${page}`"
@@ -294,150 +268,115 @@
     </div>
 
     <!-- Add / edit modal -->
-    <Teleport to="body">
-      <Transition name="modal">
-        <div
-          v-if="showModal"
-          class="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/60 p-4 backdrop-blur-sm"
-          @click.self="closeModal"
-        >
-          <div class="card modal-panel max-h-[90vh] w-full max-w-xl overflow-y-auto shadow-lift">
-            <div class="relative overflow-hidden bg-gradient-to-br from-brand-600 to-indigo-700 px-6 py-5 text-white">
-              <div class="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/10 blur-2xl"></div>
-              <div class="pointer-events-none absolute -bottom-20 left-1/3 h-40 w-40 rounded-full bg-white/10 blur-2xl"></div>
-              <div class="relative flex items-center gap-3 pr-8">
-                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/15 ring-1 ring-white/20">
-                  <Images :size="20" />
-                </span>
-                <div class="min-w-0">
-                  <h2 class="font-display text-lg font-bold">
-                    {{ isEdit ? 'Edit banner' : 'Add banner' }}
-                  </h2>
-                  <p class="mt-0.5 text-xs text-white/70">
-                    {{ isEdit ? 'Update banner details and placement.' : 'Create a new promotional banner.' }}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                class="absolute right-4 top-4 grid h-8 w-8 place-items-center rounded-lg bg-white/10 text-white/80 transition hover:bg-white/20 hover:text-white"
-                aria-label="Close"
-                @click="closeModal"
-              >
-                <X :size="18" />
-              </button>
-            </div>
+    <AdminDialog v-if="showModal" :title="isEdit ? 'Edit banner' : 'Add banner'"
+      :icon="Images" @close="closeModal">
+      <div class="space-y-5 p-6">
+        <div>
+          <label class="label" for="banner-title">Banner title</label>
+          <input
+            id="banner-title"
+            v-model="form.title"
+            type="text"
+            placeholder="e.g. Summer sale"
+            class="input"
+            required
+          />
+        </div>
 
-            <div class="space-y-5 p-6">
-              <div>
-                <label class="label" for="banner-title">Banner title</label>
-                <input
-                  id="banner-title"
-                  v-model="form.title"
-                  type="text"
-                  placeholder="e.g. Summer sale"
-                  class="input"
-                  required
-                />
-              </div>
+        <div>
+          <label class="label" for="banner-link">Redirect link</label>
+          <input
+            id="banner-link"
+            v-model="form.link"
+            type="text"
+            placeholder="/products"
+            class="input"
+          />
+        </div>
 
-              <div>
-                <label class="label" for="banner-link">Redirect link</label>
-                <input
-                  id="banner-link"
-                  v-model="form.link"
-                  type="text"
-                  placeholder="/products"
-                  class="input"
-                />
-              </div>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label class="label" for="banner-position">Position</label>
+            <input
+              id="banner-position"
+              v-model.number="form.position"
+              type="number"
+              min="1"
+              step="1"
+              class="input"
+              required
+            />
+            <p v-if="positionError" class="mt-1 text-xs font-medium text-red-600">
+              Position must be a positive number (1 or greater)
+            </p>
+          </div>
 
-              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label class="label" for="banner-position">Position</label>
-                  <input
-                    id="banner-position"
-                    v-model.number="form.position"
-                    type="number"
-                    min="1"
-                    step="1"
-                    class="input"
-                    required
-                  />
-                  <p v-if="positionError" class="mt-1 text-xs font-medium text-red-600">
-                    Position must be a positive number (1 or greater)
-                  </p>
-                </div>
-
-                <div>
-                  <label class="label" for="banner-status">Status</label>
-                  <div class="relative">
-                    <select id="banner-status" v-model="form.status" class="input appearance-none pr-9">
-                      <option value="active">Active</option>
-                      <option value="inactive">Inactive</option>
-                    </select>
-                    <ChevronDown
-                      class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink-400"
-                      :size="16"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <label class="label" for="banner-image">
-                  Banner image
-                  <span v-if="isEdit" class="font-normal text-ink-400">(leave empty to keep current)</span>
-                </label>
-                <div class="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-ink-200 bg-ink-50/50 px-4 py-6 text-center transition-colors hover:border-brand-400 hover:bg-brand-50">
-                  <input
-                    id="banner-image"
-                    type="file"
-                    accept="image/jpeg,image/png"
-                    class="hidden"
-                    @change="handleImage"
-                  />
-                  <label
-                    for="banner-image"
-                    class="flex cursor-pointer flex-col items-center gap-1.5"
-                  >
-                    <span class="grid h-10 w-10 place-items-center rounded-xl bg-white text-brand-600 shadow-soft ring-1 ring-ink-100">
-                      <Plus :size="18" />
-                    </span>
-                    <span class="text-sm font-semibold text-ink-600">Click to upload JPG or PNG</span>
-                    <span class="text-xs text-ink-400">Recommended: wide aspect ratio</span>
-                  </label>
-                </div>
-
-                <img
-                  v-if="imagePreview"
-                  :src="imagePreview"
-                  alt="Banner preview"
-                  class="mt-4 h-28 w-full rounded-xl object-cover ring-1 ring-ink-100"
-                />
-              </div>
-            </div>
-
-            <div class="flex flex-col-reverse gap-3 border-t border-ink-100 px-6 py-5 sm:flex-row sm:justify-end">
-              <button type="button" class="btn-secondary btn-sm" @click="closeModal">Cancel</button>
-              <button
-                type="button"
-                class="btn-primary btn-sm"
-                :disabled="!isFormValid"
-                @click="saveBanner"
-              >
-                {{ isEdit ? 'Save changes' : 'Create banner' }}
-              </button>
+          <div>
+            <label class="label" for="banner-status">Status</label>
+            <div class="relative">
+              <select id="banner-status" v-model="form.status" class="input appearance-none pr-9">
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+              <ChevronDown
+                class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink-400"
+                :size="16"
+              />
             </div>
           </div>
         </div>
-      </Transition>
-    </Teleport>
+
+        <div>
+          <label class="label" for="banner-image">
+            Banner image
+            <span v-if="isEdit" class="font-normal text-ink-400">(leave empty to keep current)</span>
+          </label>
+          <div class="flex flex-col items-center justify-center rounded-xl focus-within:ring-2 focus-within:ring-brand-500 border-2 border-dashed border-ink-200 bg-ink-50/50 px-4 py-6 text-center transition-colors hover:border-brand-400 hover:bg-brand-50">
+            <input
+              id="banner-image"
+              type="file"
+              accept="image/jpeg,image/png"
+              class="sr-only"
+              @change="handleImage"
+            />
+            <label
+              for="banner-image"
+              class="flex cursor-pointer flex-col items-center gap-1.5"
+            >
+              <span class="grid h-10 w-10 place-items-center rounded-xl bg-white text-brand-600 shadow-soft ring-1 ring-ink-100">
+                <Plus :size="18" />
+              </span>
+              <span class="text-sm font-semibold text-ink-600">Click to upload JPG or PNG</span>
+              <span class="text-xs text-ink-500">Recommended: wide aspect ratio</span>
+            </label>
+          </div>
+
+          <img
+            v-if="imagePreview"
+            :src="imagePreview"
+            alt="Banner preview"
+            class="mt-4 h-28 w-full rounded-xl object-cover ring-1 ring-ink-100"
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-col-reverse gap-3 border-t border-ink-100 px-6 py-5 sm:flex-row sm:justify-end">
+        <button type="button" class="btn-outline btn-sm" @click="closeModal">Cancel</button>
+        <button
+          type="button"
+          class="btn-primary btn-sm"
+          :disabled="!isFormValid"
+          @click="saveBanner"
+        >
+          {{ isEdit ? 'Save changes' : 'Create banner' }}
+        </button>
+      </div>
+    </AdminDialog>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import {
   Images,
   Plus,
@@ -453,6 +392,8 @@ import {
   CheckCircle2,
   XCircle,
 } from 'lucide-vue-next'
+import StatCard from './StatCard.vue'
+import AdminDialog from './AdminDialog.vue'
 import PageHeader from '@/components/admin/PageHeader.vue'
 import EmptyState from '@/components/admin/EmptyState.vue'
 import { useBannerStore } from '@/stores/banners'
@@ -466,6 +407,7 @@ const authStore = useAuthStore()
 const canManageBanners = computed(() => can(authStore.user?.roleId, PERMISSIONS.BANNERS_MANAGE))
 
 /* ================= STATE ================= */
+const failedImages = ref(new Set())
 const search = ref('')
 const statusFilter = ref('all')
 const currentPage = ref(1)
@@ -505,24 +447,21 @@ const stats = computed(() => {
       value: all.length,
       hint: 'Across all placements',
       icon: Images,
-      iconClass: 'bg-brand-50 text-brand-600',
-      glow: 'bg-brand-100',
+      color: 'blue',
     },
     {
       label: 'Active',
       value: active,
       hint: 'Visible on storefront',
       icon: CheckCircle2,
-      iconClass: 'bg-emerald-50 text-emerald-600',
-      glow: 'bg-emerald-100',
+      color: 'green',
     },
     {
       label: 'Inactive',
       value: all.length - active,
       hint: 'Hidden from storefront',
       icon: XCircle,
-      iconClass: 'bg-ink-100 text-ink-500',
-      glow: 'bg-ink-200',
+      color: 'gray',
     },
   ]
 })
@@ -662,49 +601,12 @@ const handleImage = (e) => {
   imagePreview.value = URL.createObjectURL(file)
 }
 
-const handleKeydown = (event) => {
-  if (event.key === 'Escape' && showModal.value) closeModal()
-}
 
 /* ================= LOAD ================= */
 onMounted(async () => {
-  window.addEventListener('keydown', handleKeydown)
   try {
     await bannerStore.fetchBanners()
   } catch { /* silent — store exposes error */ }
 })
 
-onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
 </script>
-
-<style scoped>
-.modal-enter-active,
-.modal-leave-active {
-  transition: opacity 0.2s ease;
-}
-
-.modal-enter-from,
-.modal-leave-to {
-  opacity: 0;
-}
-
-.modal-enter-active .modal-panel,
-.modal-leave-active .modal-panel {
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
-}
-
-.modal-enter-from .modal-panel,
-.modal-leave-to .modal-panel {
-  opacity: 0;
-  transform: translateY(16px) scale(0.98);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .modal-enter-active,
-  .modal-leave-active,
-  .modal-enter-active .modal-panel,
-  .modal-leave-active .modal-panel {
-    transition: none;
-  }
-}
-</style>

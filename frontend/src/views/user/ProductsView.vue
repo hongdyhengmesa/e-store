@@ -139,6 +139,14 @@ const resetFilters = () => {
   sort.value = 'featured';
 };
 
+// Header links can change filters while this view stays mounted.
+watch(() => route.query, (query) => {
+  search.value = query.search || '';
+  category.value = query.category || '';
+  brand.value = query.brand || '';
+  sort.value = query.sort || 'featured';
+});
+
 // Keep the URL shareable and in sync with the controls.
 watch([search, category, brand, sort], () => {
   const query = {};

@@ -106,8 +106,8 @@ const getRevenueByCategory = async (req, res) => {
       `SELECT 
         c.id,
         c.name,
-        COALESCE(SUM(oi.quantity), 0) AS "totalSales",
-        COALESCE(SUM(CAST(oi.price AS DECIMAL(10,2)) * oi.quantity), 0) AS "totalRevenue"
+        COALESCE(SUM(oi.quantity) FILTER (WHERE o.id IS NOT NULL), 0) AS "totalSales",
+        COALESCE(SUM(CAST(oi.price AS DECIMAL(10,2)) * oi.quantity) FILTER (WHERE o.id IS NOT NULL), 0) AS "totalRevenue"
       FROM "categories" c
       LEFT JOIN "products" p ON c.id = p."categoryId"
       LEFT JOIN "orderItems" oi ON p.id = oi."productId"
@@ -137,8 +137,8 @@ const getRevenueByBrand = async (req, res) => {
       `SELECT 
         b.id,
         b.name,
-        COALESCE(SUM(oi.quantity), 0) AS "totalSales",
-        COALESCE(SUM(CAST(oi.price AS DECIMAL(10,2)) * oi.quantity), 0) AS "totalRevenue"
+        COALESCE(SUM(oi.quantity) FILTER (WHERE o.id IS NOT NULL), 0) AS "totalSales",
+        COALESCE(SUM(CAST(oi.price AS DECIMAL(10,2)) * oi.quantity) FILTER (WHERE o.id IS NOT NULL), 0) AS "totalRevenue"
       FROM "brands" b
       LEFT JOIN "products" p ON b.id = p."brandId"
       LEFT JOIN "orderItems" oi ON p.id = oi."productId"

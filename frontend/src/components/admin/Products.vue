@@ -2,7 +2,7 @@
   <div class="space-y-6">
     <PageHeader
       title="Product inventory"
-      :subtitle="`Manage catalog, pricing, and stock · ${productStore.products.length} items`"
+      subtitle="Manage catalog items, pricing and stock."
     >
       <template #actions>
         <button
@@ -12,7 +12,7 @@
           @click="productStore.fetchAllProducts()"
         >
           <RefreshCw :size="16" :class="productStore.loading ? 'animate-spin' : ''" />
-          <span class="hidden sm:inline">Refresh</span>
+          <span>Refresh</span>
         </button>
         <button
           v-if="canManageProducts"
@@ -25,36 +25,9 @@
       </template>
     </PageHeader>
 
-    <!-- Overview -->
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <div
-        v-for="stat in stats"
-        :key="stat.label"
-        class="card group relative overflow-hidden p-5 transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:shadow-card"
-      >
-        <div
-          :class="[
-            'pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full opacity-60 blur-2xl transition-opacity group-hover:opacity-100',
-            stat.glow,
-          ]"
-        ></div>
-        <div class="relative flex items-start justify-between gap-3">
-          <div class="min-w-0">
-            <p class="truncate text-[11px] font-bold uppercase tracking-[0.12em] text-ink-400">
-              {{ stat.label }}
-            </p>
-            <p class="mt-2 font-display text-3xl font-bold leading-none text-ink-900">
-              {{ stat.value }}
-            </p>
-            <p class="mt-2 truncate text-xs text-ink-400">{{ stat.hint }}</p>
-          </div>
-          <span
-            :class="['grid h-11 w-11 shrink-0 place-items-center rounded-2xl', stat.iconClass]"
-          >
-            <component :is="stat.icon" :size="20" />
-          </span>
-        </div>
-      </div>
+    <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      <StatCard v-for="stat in stats" :key="stat.label" :title="stat.label" :value="stat.value"
+        :change="stat.hint" :icon="stat.icon" :icon-color="stat.color" />
     </div>
 
     <!-- Filters -->
@@ -85,7 +58,7 @@
 
         <div class="flex flex-wrap items-center gap-2">
           <div class="relative">
-            <select v-model="selectedCategory" class="input appearance-none py-2 pr-9 text-sm">
+            <select v-model="selectedCategory" aria-label="Filter by category" class="input appearance-none py-2 pr-9 text-sm">
               <option value="default">All categories</option>
               <option v-for="category in categoryStore.categories" :key="category.id" :value="category.name">
                 {{ category.name }}
@@ -95,7 +68,7 @@
           </div>
 
           <div class="relative">
-            <select v-model="selectedBrand" class="input appearance-none py-2 pr-9 text-sm">
+            <select v-model="selectedBrand" aria-label="Filter by brand" class="input appearance-none py-2 pr-9 text-sm">
               <option value="">All brands</option>
               <option v-for="brand in brandStore.brands" :key="brand.id" :value="brand.name">
                 {{ brand.name }}
@@ -105,7 +78,7 @@
           </div>
 
           <div class="relative">
-            <select v-model="sortBy" class="input appearance-none py-2 pr-9 text-sm">
+            <select v-model="sortBy" aria-label="Sort inventory" class="input appearance-none py-2 pr-9 text-sm">
               <option value="default">Sort: Featured</option>
               <option value="low-high">Price: Low to High</option>
               <option value="high-low">Price: High to Low</option>
@@ -132,10 +105,10 @@
           :class="[
             'inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold transition-all duration-200',
             stockFilter === tab.key
-              ? 'bg-ink-900 text-white shadow-soft'
+              ? 'bg-brand-600 text-white shadow-sm'
               : 'border border-ink-100 bg-white text-ink-500 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700',
           ]"
-          @click="stockFilter = tab.key"
+          :aria-pressed="stockFilter === tab.key" @click="stockFilter = tab.key"
         >
           {{ tab.label }}
           <span
@@ -147,8 +120,8 @@
             {{ tab.count }}
           </span>
         </button>
-        <span class="ml-auto text-xs text-ink-400">
-          {{ filteredProducts.length }} of {{ productStore.products.length }} products
+        <span class="ml-auto text-xs text-ink-500">
+          {{ filteredProducts.length }} of {{ productStore.products.length }} {{ productStore.products.length === 1 ? 'product' : 'products' }}
         </span>
       </div>
     </div>
@@ -176,13 +149,13 @@
         :title="hasFilters ? 'No matching products' : 'No products yet'"
         :description="hasFilters ? 'Try a different search or clear your filters.' : 'Products will appear here once they are added.'"
       >
-        <button v-if="hasFilters" type="button" class="btn-secondary btn-sm" @click="clearFilters">
+        <button v-if="hasFilters" type="button" class="btn-outline btn-sm" @click="clearFilters">
           Clear filters
         </button>
       </EmptyState>
 
-      <div v-else class="overflow-x-auto">
-        <table class="w-full min-w-[820px] text-left text-sm">
+      <div v-else class="admin-table-wrap overflow-x-auto">
+        <table class="admin-table w-full min-w-[820px] text-left text-sm">
           <thead class="bg-ink-50/70 text-[11px] font-bold uppercase tracking-[0.12em] text-ink-500">
             <tr>
               <th class="px-5 py-3.5 sm:px-6">Product</th>
@@ -210,24 +183,24 @@
                   />
                   <div class="min-w-0">
                     <p class="truncate font-semibold text-ink-800">{{ p.name }}</p>
-                    <p class="mt-0.5 max-w-md truncate text-xs text-ink-400">
+                    <p class="mt-0.5 max-w-md truncate text-xs text-ink-500">
                       {{ p.description || 'No description provided.' }}
                     </p>
                   </div>
                 </div>
               </td>
 
-              <td class="px-5 py-4 sm:px-6">
+              <td data-label="Category" class="px-5 py-4 sm:px-6">
                 <span class="chip bg-ink-50 text-ink-600">{{ p.category || 'Uncategorized' }}</span>
               </td>
 
-              <td class="px-5 py-4 text-ink-600 sm:px-6">{{ p.brand || '—' }}</td>
+              <td data-label="Brand" class="px-5 py-4 text-ink-600 sm:px-6">{{ p.brand || '—' }}</td>
 
-              <td class="px-5 py-4 font-semibold text-ink-900 sm:px-6">
+              <td data-label="Price" class="px-5 py-4 font-semibold text-ink-900 sm:px-6">
                 ${{ formatPrice(p.price) }}
               </td>
 
-              <td class="px-5 py-4 sm:px-6">
+              <td data-label="Stock" class="px-5 py-4 sm:px-6">
                 <span
                   :class="[
                     'chip',
@@ -249,7 +222,7 @@
                 </span>
               </td>
 
-              <td class="px-5 py-4 sm:px-6">
+              <td data-label="Actions" class="px-5 py-4 sm:px-6">
                 <div v-if="canManageProducts" class="flex items-center justify-end gap-2">
                   <button
                     type="button"
@@ -277,10 +250,10 @@
         </table>
 
         <div class="flex flex-col gap-3 border-t border-ink-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p class="text-xs text-ink-400">
+          <p class="text-xs text-ink-500">
             Showing
             <span class="font-semibold text-ink-600">{{ rangeStart }}–{{ rangeEnd }}</span>
-            of {{ filteredProducts.length }} products
+            of {{ filteredProducts.length }} {{ filteredProducts.length === 1 ? 'product' : 'products' }}
           </p>
 
           <div class="flex items-center gap-1.5">
@@ -302,7 +275,7 @@
               :class="[
                 'grid h-9 w-9 place-items-center rounded-xl text-xs font-semibold transition-all duration-200',
                 page === currentPage
-                  ? 'bg-ink-900 text-white shadow-soft'
+                  ? 'bg-brand-600 text-white shadow-sm'
                   : 'text-ink-500 hover:bg-brand-50 hover:text-brand-700',
               ]"
               :aria-label="`Page ${page}`"
@@ -328,132 +301,97 @@
     </div>
 
     <!-- Add / edit modal -->
-    <Teleport to="body">
-      <Transition name="modal">
-        <div
-          v-if="showModal"
-          class="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/60 p-4 backdrop-blur-sm"
-          @click.self="closeModal"
-        >
-          <div class="card modal-panel max-h-[90vh] w-full max-w-xl overflow-y-auto shadow-lift">
-            <div class="relative overflow-hidden bg-gradient-to-br from-brand-600 to-indigo-700 px-6 py-5 text-white">
-              <div class="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/10 blur-2xl"></div>
-              <div class="pointer-events-none absolute -bottom-20 left-1/3 h-40 w-40 rounded-full bg-white/10 blur-2xl"></div>
-              <div class="relative flex items-center gap-3 pr-8">
-                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/15 ring-1 ring-white/20">
-                  <Package :size="20" />
-                </span>
-                <div class="min-w-0">
-                  <h2 class="font-display text-lg font-bold">
-                    {{ isEditing ? 'Edit product' : 'Add product' }}
-                  </h2>
-                  <p class="mt-0.5 text-xs text-white/70">
-                    {{ isEditing ? 'Update product details, pricing, and stock.' : 'Add a new item to your catalog.' }}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                class="absolute right-4 top-4 grid h-8 w-8 place-items-center rounded-lg bg-white/10 text-white/80 transition hover:bg-white/20 hover:text-white"
-                aria-label="Close"
-                @click="closeModal"
-              >
-                <X :size="18" />
-              </button>
-            </div>
+    <AdminDialog v-if="showModal" :title="isEditing ? 'Edit product' : 'Add product'"
+      :icon="Package" @close="closeModal">
+      <div class="space-y-5 p-6">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="sm:col-span-2">
+            <label class="label" for="product-name">Product name</label>
+            <input id="product-name" v-model="form.name" type="text" placeholder="e.g. Wireless Headphones" class="input" required />
+          </div>
 
-            <div class="space-y-5 p-6">
-              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div class="sm:col-span-2">
-                  <label class="label" for="product-name">Product name</label>
-                  <input id="product-name" v-model="form.name" type="text" placeholder="e.g. Wireless Headphones" class="input" required />
-                </div>
+          <div class="sm:col-span-2">
+            <label class="label" for="product-description">Description</label>
+            <textarea
+              id="product-description"
+              v-model="form.description"
+              rows="3"
+              placeholder="Describe the product..."
+              class="input resize-y"
+            ></textarea>
+          </div>
 
-                <div class="sm:col-span-2">
-                  <label class="label" for="product-description">Description</label>
-                  <textarea
-                    id="product-description"
-                    v-model="form.description"
-                    rows="3"
-                    placeholder="Describe the product..."
-                    class="input resize-y"
-                  ></textarea>
-                </div>
-
-                <div class="sm:col-span-2">
-                  <label class="label" for="product-image">
-                    Product image
-                    <span v-if="isEditing" class="font-normal text-ink-400">(leave empty to keep current)</span>
-                  </label>
-                  <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-                    <input
-                      id="product-image"
-                      ref="fileInput"
-                      type="file"
-                      accept="image/*"
-                      class="input py-2"
-                      @change="handleImage"
-                    />
-                    <img
-                      v-if="imagePreview"
-                      :src="imagePreview"
-                      alt="Image preview"
-                      class="h-16 w-16 shrink-0 rounded-xl object-cover ring-1 ring-ink-100"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label class="label" for="product-brand">Brand</label>
-                  <div class="relative">
-                    <select id="product-brand" v-model="form.brandId" class="input appearance-none pr-9">
-                      <option value="">Select brand</option>
-                      <option v-for="b in brandStore.brands" :key="b.id" :value="b.id">{{ b.name }}</option>
-                    </select>
-                    <ChevronDown class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink-400" :size="16" />
-                  </div>
-                </div>
-
-                <div>
-                  <label class="label" for="product-category">Category</label>
-                  <div class="relative">
-                    <select id="product-category" v-model="form.categoryId" class="input appearance-none pr-9" required>
-                      <option value="">Select category</option>
-                      <option v-for="c in categoryStore.categories" :key="c.id" :value="c.id">{{ c.name }}</option>
-                    </select>
-                    <ChevronDown class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink-400" :size="16" />
-                  </div>
-                </div>
-
-                <div>
-                  <label class="label" for="product-price">Price ($)</label>
-                  <input id="product-price" type="number" v-model.number="form.price" min="0" step="0.01" placeholder="0.00" class="input" required />
-                  <p v-if="priceError" class="mt-1 text-xs font-medium text-red-600">Price must be greater than 0</p>
-                </div>
-
-                <div>
-                  <label class="label" for="product-stock">Stock</label>
-                  <input id="product-stock" type="number" v-model.number="form.stock" min="0" placeholder="0" class="input" required />
-                  <p v-if="stockError" class="mt-1 text-xs font-medium text-red-600">Stock must be greater than 0</p>
-                </div>
-              </div>
-
-              <div class="flex flex-col-reverse gap-3 border-t border-ink-100 pt-5 sm:flex-row sm:justify-end">
-                <button type="button" class="btn-secondary btn-sm" @click="closeModal">Cancel</button>
-                <button type="button" class="btn-primary btn-sm" :disabled="!isFormValid" @click="saveProduct">
-                  {{ isEditing ? 'Save changes' : 'Create product' }}
-                </button>
-              </div>
+          <div class="sm:col-span-2">
+            <label class="label" for="product-image">
+              Product image
+              <span v-if="isEditing" class="font-normal text-ink-400">(leave empty to keep current)</span>
+            </label>
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <input
+                id="product-image"
+                ref="fileInput"
+                type="file"
+                accept="image/*"
+                class="input min-w-0 py-2 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-brand-700"
+                @change="handleImage"
+              />
+              <img
+                v-if="imagePreview"
+                :src="imagePreview"
+                alt="Image preview"
+                class="h-16 w-16 shrink-0 rounded-xl object-cover ring-1 ring-ink-100"
+              />
             </div>
           </div>
+
+          <div>
+            <label class="label" for="product-brand">Brand</label>
+            <div class="relative">
+              <select id="product-brand" v-model="form.brandId" class="input appearance-none pr-9">
+                <option value="">Select brand</option>
+                <option v-for="b in brandStore.brands" :key="b.id" :value="b.id">{{ b.name }}</option>
+              </select>
+              <ChevronDown class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink-400" :size="16" />
+            </div>
+          </div>
+
+          <div>
+            <label class="label" for="product-category">Category</label>
+            <div class="relative">
+              <select id="product-category" v-model="form.categoryId" class="input appearance-none pr-9" required>
+                <option value="">Select category</option>
+                <option v-for="c in categoryStore.categories" :key="c.id" :value="c.id">{{ c.name }}</option>
+              </select>
+              <ChevronDown class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink-400" :size="16" />
+            </div>
+          </div>
+
+          <div>
+            <label class="label" for="product-price">Price ($)</label>
+            <input id="product-price" type="number" v-model.number="form.price" min="0" step="0.01" placeholder="0.00" class="input" required />
+            <p v-if="priceError" class="mt-1 text-xs font-medium text-red-600">Price must be greater than 0</p>
+          </div>
+
+          <div>
+            <label class="label" for="product-stock">Stock</label>
+            <input id="product-stock" type="number" v-model.number="form.stock" min="0" placeholder="0" class="input" required />
+            <p v-if="stockError" class="mt-1 text-xs font-medium text-red-600">Stock must be greater than 0</p>
+          </div>
         </div>
-      </Transition>
-    </Teleport>
+
+        <div class="flex flex-col-reverse gap-3 border-t border-ink-100 pt-5 sm:flex-row sm:justify-end">
+          <button type="button" class="btn-outline btn-sm" @click="closeModal">Cancel</button>
+          <button type="button" class="btn-primary btn-sm" :disabled="!isFormValid" @click="saveProduct">
+            {{ isEditing ? 'Save changes' : 'Create product' }}
+          </button>
+        </div>
+      </div>
+    </AdminDialog>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   Search,
@@ -467,9 +405,6 @@ import {
   RefreshCw,
   CircleAlert,
   Package,
-  AlertTriangle,
-  PackageX,
-  Tags,
 } from 'lucide-vue-next'
 import { useProduct } from '@/stores/products'
 import { useBrand } from '@/stores/brands'
@@ -478,6 +413,8 @@ import { useAuthStore } from '@/stores/auth'
 import { PERMISSIONS, can } from '@/constants/permissions'
 import { toast } from '@/utils/toast'
 
+import StatCard from './StatCard.vue'
+import AdminDialog from './AdminDialog.vue'
 import PageHeader from '@/components/admin/PageHeader.vue'
 import EmptyState from '@/components/admin/EmptyState.vue'
 
@@ -572,33 +509,29 @@ const stats = computed(() => {
       label: 'Total products',
       value: products.length,
       hint: 'Items in the catalog',
-      icon: Package,
-      iconClass: 'bg-brand-50 text-brand-600',
-      glow: 'bg-brand-100',
+      icon: 'Package',
+      color: 'blue',
     },
     {
       label: 'Low stock',
       value: lowStock,
       hint: '10 units or fewer',
-      icon: AlertTriangle,
-      iconClass: 'bg-amber-50 text-amber-600',
-      glow: 'bg-amber-100',
+      icon: 'AlertTriangle',
+      color: 'orange',
     },
     {
       label: 'Out of stock',
       value: outOfStock,
       hint: 'Needs restocking',
-      icon: PackageX,
-      iconClass: 'bg-red-50 text-red-600',
-      glow: 'bg-red-100',
+      icon: 'PackageX',
+      color: 'red',
     },
     {
       label: 'Categories',
       value: categories,
       hint: 'Unique product groups',
-      icon: Tags,
-      iconClass: 'bg-emerald-50 text-emerald-600',
-      glow: 'bg-emerald-100',
+      icon: 'Tags',
+      color: 'green',
     },
   ]
 })
@@ -767,12 +700,7 @@ const closeModal = () => {
   isEditing.value = false
 }
 
-const handleKeydown = (event) => {
-  if (event.key === 'Escape' && showModal.value) closeModal()
-}
 
-onMounted(() => window.addEventListener('keydown', handleKeydown))
-onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
 
 /* ================= LOAD ================= */
 onMounted(async () => {
@@ -787,35 +715,3 @@ onMounted(async () => {
   }
 })
 </script>
-
-<style scoped>
-.modal-enter-active,
-.modal-leave-active {
-  transition: opacity 0.2s ease;
-}
-
-.modal-enter-from,
-.modal-leave-to {
-  opacity: 0;
-}
-
-.modal-enter-active .modal-panel,
-.modal-leave-active .modal-panel {
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
-}
-
-.modal-enter-from .modal-panel,
-.modal-leave-to .modal-panel {
-  opacity: 0;
-  transform: translateY(16px) scale(0.98);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .modal-enter-active,
-  .modal-leave-active,
-  .modal-enter-active .modal-panel,
-  .modal-leave-active .modal-panel {
-    transition: none;
-  }
-}
-</style>

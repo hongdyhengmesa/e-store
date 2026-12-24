@@ -6,8 +6,8 @@
    Design tokens
    ============================================================ */
 :root {
-  --color-brand: #4f46e5;
-  --color-brand-dark: #4338ca;
+  --color-brand: #155bea;
+  --color-brand-dark: #1248c4;
   --color-ink: #0f172a;
   --color-muted: #64748b;
   --color-surface: #f8fafc;
@@ -33,8 +33,8 @@
   }
 
   ::selection {
-    background: #c7d2fe;
-    color: #312e81;
+    background: #bddaff;
+    color: #16357b;
   }
 
   /* Consistent focus ring for keyboard users */
@@ -161,8 +161,11 @@
 @layer components {
   /* Staggered entrance: set --delay inline (e.g. style="--delay: 120ms") */
   .auth-reveal {
-    animation: auth-reveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-    animation-delay: var(--delay, 0ms);
+    animation: auth-reveal 0.26s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--delay, 0ms) * .3);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .auth-reveal { animation: none; }
   }
 
   /* Light sweep on hover for primary auth buttons */

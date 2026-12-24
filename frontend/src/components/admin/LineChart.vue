@@ -1,106 +1,49 @@
 <template>
-    <Line :data="chartData" :options="chartOptions" />
+  <Line :data="data" :options="options" :aria-label="title || data.datasets[0].label" />
 </template>
 
 <script setup>
 import { Line } from 'vue-chartjs'
-import { Chart as ChartJS, Title, Tooltip, Legend, LineElement, CategoryScale, LinearScale, PointElement } from 'chart.js'
+import { Chart, Tooltip, Legend, LineElement, CategoryScale, LinearScale, PointElement, Filler } from 'chart.js'
 import { computed } from 'vue'
 
-// Register ChartJS components
-ChartJS.register(Title, Tooltip, Legend, LineElement, CategoryScale, LinearScale, PointElement)
+Chart.register(Tooltip, Legend, LineElement, CategoryScale, LinearScale, PointElement, Filler)
 
 const props = defineProps({
-    data: {
-        type: Object,
-        required: true
-    },
-    title: {
-        type: String,
-        default: ''
-    }
+  data: { type: Object, required: true },
+  title: { type: String, default: '' },
 })
 
-const chartData = computed(() => ({
-    labels: props.data.labels || [],
-    datasets: props.data.datasets || []
-}))
-
-const chartOptions = {
+const options = computed(() => {
+  const money = props.data.datasets[0].label === 'Revenue'
+  const format = (value) => (money ? '$' : '') + Number(value).toLocaleString('en-US')
+  return {
     responsive: true,
     maintainAspectRatio: false,
+    animation: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration: 400 },
+    interaction: { mode: 'index', intersect: false },
     plugins: {
-        legend: {
-            position: 'top',
-            labels: {
-                font: {
-                    size: 12
-                },
-                boxWidth: 12,
-                padding: 10
-            }
-        },
-        title: {
-            display: !!props.title,
-            text: props.title,
-            font: {
-                size: 14,
-                weight: 'bold'
-            },
-            padding: {
-                top: 10,
-                bottom: 20
-            }
-        },
-        tooltip: {
-            mode: 'index',
-            intersect: false,
-            backgroundColor: 'rgba(255, 255, 255, 0.95)',
-            titleColor: '#1f2937',
-            bodyColor: '#374151',
-            borderColor: '#e5e7eb',
-            borderWidth: 1,
-            cornerRadius: 8,
-            padding: 12,
-            boxPadding: 6,
-            titleFont: {
-                size: 12
-            },
-            bodyFont: {
-                size: 12
-            }
-        }
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#0f172a',
+        padding: 12,
+        displayColors: false,
+        callbacks: { label: context => format(context.parsed.y) },
+      },
     },
     scales: {
-        y: {
-            beginAtZero: true,
-            grid: {
-                color: 'rgba(229, 231, 235, 0.5)',
-                drawBorder: false
-            },
-            ticks: {
-                font: {
-                    size: 11
-                },
-                padding: 8
-            }
-        },
-        x: {
-            grid: {
-                color: 'rgba(229, 231, 235, 0.5)',
-                drawBorder: false
-            },
-            ticks: {
-                font: {
-                    size: 11
-                },
-                padding: 8
-            }
-        }
+      y: {
+        beginAtZero: true,
+        border: { display: false, dash: [4, 4] },
+        grid: { color: '#e2e8f0', drawTicks: false },
+        ticks: { padding: 10, precision: money ? 2 : 0, maxTicksLimit: 6, callback: format },
+      },
+      x: {
+        grid: { display: false },
+        border: { display: false },
+        ticks: { padding: 10, maxRotation: 0 },
+      },
     },
-    interaction: {
-        intersect: false,
-        mode: 'nearest'
-    }
-}
+  }
+})
 </script>

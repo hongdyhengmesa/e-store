@@ -12,7 +12,7 @@
           @click="loadUsers"
         >
           <RefreshCw :size="16" :class="loading ? 'animate-spin' : ''" />
-          <span class="hidden sm:inline">Refresh</span>
+          <span>Refresh</span>
         </button>
         <button
           v-if="canManageUsers"
@@ -42,39 +42,9 @@
       </button>
     </div>
 
-    <!-- Overview -->
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <div
-        v-for="stat in stats"
-        :key="stat.label"
-        class="card group relative overflow-hidden p-5 transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:shadow-card"
-      >
-        <div
-          :class="[
-            'pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full opacity-60 blur-2xl transition-opacity group-hover:opacity-100',
-            stat.glow,
-          ]"
-        ></div>
-        <div class="relative flex items-start justify-between gap-3">
-          <div class="min-w-0">
-            <p class="truncate text-[11px] font-bold uppercase tracking-[0.12em] text-ink-400">
-              {{ stat.label }}
-            </p>
-            <p class="mt-2 font-display text-3xl font-bold leading-none text-ink-900">
-              {{ stat.value }}
-            </p>
-            <p class="mt-2 truncate text-xs text-ink-400">{{ stat.hint }}</p>
-          </div>
-          <span
-            :class="[
-              'grid h-11 w-11 shrink-0 place-items-center rounded-2xl',
-              stat.iconClass,
-            ]"
-          >
-            <component :is="stat.icon" :size="20" />
-          </span>
-        </div>
-      </div>
+    <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+      <StatCard v-for="stat in stats" :key="stat.label" :title="stat.label" :value="stat.value"
+        :change="stat.hint" :icon="stat.icon" :icon-color="stat.color" />
     </div>
 
     <!-- Search & filters -->
@@ -110,10 +80,10 @@
           :class="[
             'inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold transition-all duration-200',
             roleFilter === tab.key
-              ? 'bg-ink-900 text-white shadow-soft'
+              ? 'bg-brand-600 text-white shadow-sm'
               : 'border border-ink-100 bg-white text-ink-500 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700',
           ]"
-          @click="roleFilter = tab.key"
+          :aria-pressed="roleFilter === tab.key" @click="roleFilter = tab.key"
         >
           {{ tab.label }}
           <span
@@ -133,18 +103,14 @@
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 px-5 py-4 sm:px-6">
         <div>
           <h2 class="font-display text-base font-bold text-ink-900">Directory</h2>
-          <p class="mt-0.5 text-xs text-ink-400">
-            Showing {{ filteredUsers.length }} of {{ users.length }} accounts
+          <p class="mt-0.5 text-xs text-ink-500">
+            Showing {{ filteredUsers.length }} of {{ users.length }} {{ users.length === 1 ? 'account' : 'accounts' }}
           </p>
         </div>
-        <span class="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-[11px] font-bold text-emerald-700">
-          <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-          Active directory
-        </span>
       </div>
 
-      <div class="overflow-x-auto">
-        <table class="w-full min-w-[680px] text-left text-sm">
+      <div class="admin-table-wrap overflow-x-auto">
+        <table class="admin-table w-full min-w-[680px] text-left text-sm">
           <thead class="bg-ink-50/70 text-[11px] font-bold uppercase tracking-[0.12em] text-ink-500">
             <tr>
               <th class="px-5 py-3.5 sm:px-6">User</th>
@@ -189,19 +155,19 @@
                   </span>
                   <div class="min-w-0">
                     <p class="truncate font-semibold text-ink-800">{{ user.name }}</p>
-                    <p class="mt-0.5 truncate text-xs text-ink-400">{{ user.email }}</p>
+                    <p class="mt-0.5 truncate text-xs text-ink-500">{{ user.email }}</p>
                   </div>
                 </div>
               </td>
 
-              <td class="px-5 py-4 sm:px-6">
+              <td data-label="Role" class="px-5 py-4 sm:px-6">
                 <span :class="['chip', roleInfoForName(user.role).chip]">
                   <span :class="['h-1.5 w-1.5 rounded-full', roleDot(user.role)]"></span>
                   {{ roleInfoForName(user.role).short }}
                 </span>
               </td>
 
-              <td class="px-5 py-4 sm:px-6">
+              <td data-label="Status" class="px-5 py-4 sm:px-6">
                 <span class="inline-flex items-center gap-2 text-xs font-semibold text-emerald-700">
                   <span class="relative flex h-2 w-2">
                     <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60"></span>
@@ -211,7 +177,7 @@
                 </span>
               </td>
 
-              <td class="px-5 py-4 sm:px-6">
+              <td data-label="Actions" class="px-5 py-4 sm:px-6">
                 <div v-if="canManageUsers" class="flex items-center justify-end gap-2">
                   <button
                     type="button"
@@ -275,7 +241,7 @@
       </div>
 
       <div class="flex flex-col gap-3 border-t border-ink-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <p class="text-xs text-ink-400">
+        <p class="text-xs text-ink-500">
           Showing
           <span class="font-semibold text-ink-600">{{ rangeStart }}–{{ rangeEnd }}</span>
           of {{ filteredUsers.length }} accounts
@@ -300,7 +266,7 @@
             :class="[
               'grid h-9 w-9 place-items-center rounded-xl text-xs font-semibold transition-all duration-200',
               page === currentPage
-                ? 'bg-ink-900 text-white shadow-soft'
+                ? 'bg-brand-600 text-white shadow-sm'
                 : 'text-ink-500 hover:bg-brand-50 hover:text-brand-700',
             ]"
             :aria-label="`Page ${page}`"
@@ -325,99 +291,64 @@
     </div>
 
     <!-- Add / edit modal -->
-    <Teleport to="body">
-      <Transition name="modal">
-        <div
-          v-if="showModal"
-          class="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/60 p-4 backdrop-blur-sm"
-          @click.self="closeModal"
-        >
-          <div class="card modal-panel max-h-[90vh] w-full max-w-lg overflow-y-auto shadow-lift">
-            <div class="relative overflow-hidden bg-gradient-to-br from-brand-600 to-indigo-700 px-6 py-5 text-white">
-              <div class="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/10 blur-2xl"></div>
-              <div class="pointer-events-none absolute -bottom-20 left-1/3 h-40 w-40 rounded-full bg-white/10 blur-2xl"></div>
-              <div class="relative flex items-center gap-3 pr-8">
-                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/15 ring-1 ring-white/20">
-                  <UserRoundPlus v-if="!isEditing" :size="20" />
-                  <UserRoundPen v-else :size="20" />
-                </span>
-                <div class="min-w-0">
-                  <h2 class="font-display text-lg font-bold">
-                    {{ isEditing ? 'Edit user' : 'Add new user' }}
-                  </h2>
-                  <p class="mt-0.5 text-xs text-white/70">
-                    {{ isEditing ? 'Update account details and access level.' : 'Create an account and assign an access level.' }}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                class="absolute right-4 top-4 grid h-8 w-8 place-items-center rounded-lg bg-white/10 text-white/80 transition hover:bg-white/20 hover:text-white"
-                aria-label="Close"
-                @click="closeModal"
-              >
-                <X :size="18" />
-              </button>
+    <AdminDialog v-if="showModal" :title="isEditing ? 'Edit user' : 'Add user'"
+      :icon="isEditing ? UserRoundPen : UserRoundPlus" width="max-w-lg" @close="closeModal">
+      <form class="p-6" @submit.prevent="isEditing ? updateUser() : addUser()">
+        <p v-if="errorMessage" role="alert" class="mb-4 text-sm text-red-700">{{ errorMessage }}</p>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label class="label" for="user-name">Full name</label>
+            <input id="user-name" v-model="formData.name" type="text" placeholder="e.g. Jane Doe" required class="input" />
+          </div>
+
+          <div>
+            <label class="label" for="user-email">Email address</label>
+            <input id="user-email" v-model="formData.email" type="email" placeholder="jane@example.com" required class="input" />
+          </div>
+
+          <template v-if="!isEditing">
+            <div>
+              <label class="label" for="user-password">Password</label>
+              <input id="user-password" v-model="formData.password" type="password" placeholder="At least 8 characters" minlength="8" required class="input" />
             </div>
 
-            <form class="p-6" @submit.prevent="isEditing ? updateUser() : addUser()">
-              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label class="label" for="user-name">Full name</label>
-                  <input id="user-name" v-model="formData.name" type="text" placeholder="e.g. Jane Doe" required class="input" />
-                </div>
+            <div>
+              <label class="label" for="user-confirm">Confirm password</label>
+              <input id="user-confirm" v-model="formData.confirmPassword" type="password" placeholder="Repeat password" minlength="8" required class="input" />
+            </div>
+          </template>
 
-                <div>
-                  <label class="label" for="user-email">Email address</label>
-                  <input id="user-email" v-model="formData.email" type="email" placeholder="jane@example.com" required class="input" />
-                </div>
-
-                <template v-if="!isEditing">
-                  <div>
-                    <label class="label" for="user-password">Password</label>
-                    <input id="user-password" v-model="formData.password" type="password" placeholder="At least 8 characters" minlength="8" required class="input" />
-                  </div>
-
-                  <div>
-                    <label class="label" for="user-confirm">Confirm password</label>
-                    <input id="user-confirm" v-model="formData.confirmPassword" type="password" placeholder="Repeat password" minlength="8" required class="input" />
-                  </div>
-                </template>
-
-                <div class="sm:col-span-2">
-                  <label class="label" for="user-role">Role</label>
-                  <div class="relative">
-                    <select id="user-role" v-model="formData.role" required class="input appearance-none pr-10">
-                      <option value="" disabled>Select an access level</option>
-                      <option value="ADMIN">Administrator — full system access</option>
-                      <option value="MANAGER">Manager — business operations</option>
-                      <option value="STAFF">Staff — daily operations</option>
-                      <option value="USER">Customer — storefront account</option>
-                    </select>
-                    <ChevronDown class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-400" :size="16" />
-                  </div>
-                  <p class="mt-1.5 text-xs text-ink-400">
-                    The role controls which admin tools this account can access.
-                  </p>
-                </div>
-              </div>
-
-              <div class="mt-6 flex flex-col-reverse gap-3 border-t border-ink-100 pt-5 sm:flex-row sm:justify-end">
-                <button type="button" class="btn-secondary btn-sm" @click="closeModal">Cancel</button>
-                <button type="submit" class="btn-primary btn-sm">
-                  {{ isEditing ? 'Save changes' : 'Create user' }}
-                </button>
-              </div>
-            </form>
+          <div class="sm:col-span-2">
+            <label class="label" for="user-role">Role</label>
+            <div class="relative">
+              <select id="user-role" v-model="formData.role" required class="input appearance-none pr-10">
+                <option value="" disabled>Select an access level</option>
+                <option value="ADMIN">Administrator — full system access</option>
+                <option value="MANAGER">Manager — business operations</option>
+                <option value="STAFF">Staff — daily operations</option>
+                <option value="USER">Customer — storefront account</option>
+              </select>
+              <ChevronDown class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-400" :size="16" />
+            </div>
+            <p class="mt-1.5 text-xs text-ink-500">
+              The role controls which admin tools this account can access.
+            </p>
           </div>
         </div>
-      </Transition>
-    </Teleport>
+
+        <div class="mt-6 flex flex-col-reverse gap-3 border-t border-ink-100 pt-5 sm:flex-row sm:justify-end">
+          <button type="button" class="btn-outline btn-sm" @click="closeModal">Cancel</button>
+          <button type="submit" class="btn-primary btn-sm">
+            {{ isEditing ? 'Save changes' : 'Create user' }}
+          </button>
+        </div>
+      </form>
+    </AdminDialog>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import axios from 'axios'
 import {
   Search,
@@ -441,6 +372,8 @@ import { useAuthStore } from '@/stores/auth'
 import { ROLES, roleMeta } from '@/constants/roles'
 import { PERMISSIONS, can } from '@/constants/permissions'
 import { toast } from '@/utils/toast'
+import StatCard from './StatCard.vue'
+import AdminDialog from './AdminDialog.vue'
 import PageHeader from '@/components/admin/PageHeader.vue'
 
 const authStore = useAuthStore()
@@ -509,32 +442,28 @@ const stats = computed(() => [
     value: users.value.length,
     hint: 'Registered users',
     icon: Users,
-    iconClass: 'bg-brand-50 text-brand-600',
-    glow: 'bg-brand-100',
+    color: 'blue',
   },
   {
     label: 'Administrators',
     value: countByRole('ADMIN'),
     hint: 'Full system access',
     icon: ShieldCheck,
-    iconClass: 'bg-purple-50 text-purple-600',
-    glow: 'bg-purple-100',
+    color: 'purple',
   },
   {
     label: 'Team members',
     value: countByRole('MANAGER') + countByRole('STAFF'),
     hint: 'Managers & staff',
     icon: Briefcase,
-    iconClass: 'bg-sky-50 text-sky-600',
-    glow: 'bg-sky-100',
+    color: 'sky',
   },
   {
     label: 'Customers',
     value: countByRole('USER'),
     hint: 'Storefront accounts',
     icon: ShoppingBag,
-    iconClass: 'bg-emerald-50 text-emerald-600',
-    glow: 'bg-emerald-100',
+    color: 'green',
   },
 ])
 
@@ -614,16 +543,11 @@ const loadUsers = async () => {
   }
 }
 
-const handleKeydown = (event) => {
-  if (event.key === 'Escape' && showModal.value) closeModal()
-}
 
 onMounted(() => {
   loadUsers()
-  window.addEventListener('keydown', handleKeydown)
 })
 
-onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
 
 /* ================= CRUD ================= */
 const addUser = async () => {
@@ -727,35 +651,3 @@ const clearFilters = () => {
   roleFilter.value = 'ALL'
 }
 </script>
-
-<style scoped>
-.modal-enter-active,
-.modal-leave-active {
-  transition: opacity 0.2s ease;
-}
-
-.modal-enter-from,
-.modal-leave-to {
-  opacity: 0;
-}
-
-.modal-enter-active .modal-panel,
-.modal-leave-active .modal-panel {
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
-}
-
-.modal-enter-from .modal-panel,
-.modal-leave-to .modal-panel {
-  opacity: 0;
-  transform: translateY(16px) scale(0.98);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .modal-enter-active,
-  .modal-leave-active,
-  .modal-enter-active .modal-panel,
-  .modal-leave-active .modal-panel {
-    transition: none;
-  }
-}
-</style>
