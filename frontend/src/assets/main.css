@@ -154,3 +154,40 @@
 .img-fallback {
   background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
 }
+
+/* ============================================================
+   Auth animations & polish
+   ============================================================ */
+@layer components {
+  /* Staggered entrance: set --delay inline (e.g. style="--delay: 120ms") */
+  .auth-reveal {
+    animation: auth-reveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: var(--delay, 0ms);
+  }
+
+  /* Light sweep on hover for primary auth buttons */
+  .auth-btn-shine {
+    position: relative;
+    overflow: hidden;
+  }
+  .auth-btn-shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+    transform: translateX(-150%) skewX(-20deg);
+    pointer-events: none;
+  }
+  .auth-btn-shine:hover::after {
+    animation: auth-sheen 0.8s ease-in-out;
+  }
+}
+
+/* Smooth focus lift for auth form fields */
+.auth-field {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.auth-field:focus-within {
+  transform: translateY(-2px);
+}

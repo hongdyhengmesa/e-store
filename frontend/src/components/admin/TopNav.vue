@@ -2,14 +2,14 @@
   <div class="flex min-w-0 flex-1 items-center justify-between gap-3">
     <!-- Search -->
     <div class="relative min-w-0 flex-1 sm:max-w-md">
-      <Search class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" :size="18" />
+      <Search class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-400" :size="18" />
       <input
         v-model="searchQuery"
         type="search"
         placeholder="Search inventory..."
         aria-label="Search inventory"
         @keyup.enter="submitSearch"
-        class="input py-2 pl-10 pr-4"
+        class="input border-ink-200 bg-ink-50/70 py-2 pl-10 pr-4 focus:border-brand-400 focus:bg-white focus:ring-brand-100"
       />
     </div>
 
@@ -19,13 +19,13 @@
       <div class="relative">
         <button
           @click="$emit('toggle-notifications')"
-          class="relative grid h-9 w-9 place-items-center rounded-xl text-ink-500 transition-all duration-200 ease-smooth hover:bg-ink-100 hover:text-brand-600"
+          class="relative grid h-9 w-9 place-items-center rounded-xl text-ink-500 transition-all duration-200 ease-smooth hover:bg-brand-50 hover:text-brand-600"
           aria-label="Notifications"
         >
           <Bell :size="20" />
           <span
             v-if="unreadCount > 0"
-            class="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand-600 px-1 text-[10px] font-bold text-white ring-2 ring-white"
+            class="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-gradient-to-br from-rose-500 to-red-500 px-1 text-[10px] font-bold text-white ring-2 ring-white"
           >
             {{ unreadCount }}
           </span>
@@ -34,7 +34,7 @@
         <!-- Dropdown -->
         <div
           v-if="showNotifications"
-          class="absolute right-0 top-full z-50 mt-3 w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-ink-100 bg-white shadow-card"
+          class="absolute right-0 top-full z-50 mt-3 w-[min(21rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-ink-100 bg-white shadow-card ring-1 ring-ink-900/5"
         >
           <div class="flex items-center justify-between border-b border-ink-100 px-5 py-4">
             <h3 class="font-display text-base font-bold text-ink-900">Notifications</h3>
@@ -109,7 +109,7 @@
           <p class="text-xs text-ink-400">{{ roleInfo.label }}</p>
         </div>
         <div
-          class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-xs font-bold text-white shadow-soft ring-2 ring-brand-50"
+          class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-500 to-violet-600 text-xs font-bold text-white shadow-glow ring-2 ring-brand-100"
         >
           {{ initials }}
         </div>

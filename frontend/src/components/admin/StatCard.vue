@@ -1,5 +1,7 @@
 <template>
-  <div class="card card-hover p-5 sm:p-6">
+  <div class="card card-hover relative overflow-hidden p-5 sm:p-6">
+    <div :class="['absolute inset-x-0 top-0 h-1 bg-gradient-to-r', accentClasses[iconColor] || accentClasses.blue]"></div>
+
     <div class="flex items-start justify-between gap-4">
       <div class="min-w-0">
         <p class="truncate text-[11px] font-bold uppercase tracking-[0.12em] text-ink-400">{{ title }}</p>
@@ -108,10 +110,18 @@ const changeClass = computed(() => ({
 }[resolvedTrend.value] || 'text-ink-500'))
 
 const iconColorClasses = {
-  blue: 'bg-blue-500',
-  green: 'bg-emerald-500',
-  purple: 'bg-violet-500',
-  orange: 'bg-amber-500',
-  red: 'bg-red-500',
+  blue: 'bg-gradient-to-br from-blue-500 to-indigo-600',
+  green: 'bg-gradient-to-br from-emerald-500 to-teal-600',
+  purple: 'bg-gradient-to-br from-violet-500 to-purple-600',
+  orange: 'bg-gradient-to-br from-amber-500 to-orange-600',
+  red: 'bg-gradient-to-br from-rose-500 to-red-600',
+}
+
+const accentClasses = {
+  blue: 'from-blue-500 to-indigo-500',
+  green: 'from-emerald-500 to-teal-500',
+  purple: 'from-violet-500 to-purple-500',
+  orange: 'from-amber-500 to-orange-500',
+  red: 'from-rose-500 to-red-500',
 }
 </script>

@@ -1,8 +1,8 @@
 <template>
   <div>
     <!-- Intro -->
-    <div class="mb-7">
-      <div class="mb-6 grid h-12 w-12 place-items-center rounded-2xl bg-brand-600 text-white shadow-glow">
+    <div class="auth-reveal mb-7">
+      <div class="mb-6 grid h-12 w-12 animate-auth-pop place-items-center rounded-2xl bg-gradient-to-br from-brand-500 to-violet-600 text-white shadow-glow">
         <UserPlus :size="22" aria-hidden="true" />
       </div>
       <p class="eyebrow">Get started</p>
@@ -16,7 +16,7 @@
 
     <form @submit.prevent="handleSubmit" class="space-y-4">
       <!-- Username -->
-      <div>
+      <div class="auth-reveal auth-field" style="--delay: 80ms">
         <label for="register-username" class="label">Username</label>
         <div class="relative">
           <UserRound class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400"
@@ -41,7 +41,7 @@
       </div>
 
       <!-- Email -->
-      <div>
+      <div class="auth-reveal auth-field" style="--delay: 140ms">
         <label for="register-email" class="label">Email address</label>
         <div class="relative">
           <Mail class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400"
@@ -66,7 +66,7 @@
       </div>
 
       <!-- Password -->
-      <div>
+      <div class="auth-reveal auth-field" style="--delay: 200ms">
         <label for="register-password" class="label">Password</label>
         <div class="relative">
           <LockKeyhole class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400"
@@ -108,7 +108,7 @@
       </div>
 
       <!-- Confirm password -->
-      <div>
+      <div class="auth-reveal auth-field" style="--delay: 260ms">
         <label for="register-confirm-password" class="label">Confirm password</label>
         <div class="relative">
           <ShieldCheck class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400"
@@ -132,8 +132,10 @@
             <EyeOff v-if="showConfirmPassword" :size="18" />
             <Eye v-else :size="18" />
           </button>
-          <Check v-if="passwordsMatch" :size="17"
-            class="pointer-events-none absolute right-12 top-1/2 -translate-y-1/2 text-emerald-500" />
+          <Transition name="auth-check">
+            <Check v-if="passwordsMatch" :size="17"
+              class="pointer-events-none absolute right-12 top-1/2 -translate-y-1/2 text-emerald-500" />
+          </Transition>
         </div>
         <p v-if="errors.confirmPassword" id="confirm-error" class="mt-1.5 text-xs font-medium text-red-600">
           {{ errors.confirmPassword }}
@@ -141,28 +143,30 @@
       </div>
 
       <!-- Submit -->
-      <button type="submit" :disabled="loading" class="btn btn-primary btn-lg mt-1 w-full">
-        <Loader2 v-if="loading" :size="18" class="animate-spin" />
-        <span>{{ loading ? 'Creating account...' : 'Create account' }}</span>
-        <ArrowRight v-if="!loading" :size="18" />
-      </button>
+      <div class="auth-reveal mt-1" style="--delay: 320ms">
+        <button type="submit" :disabled="loading" class="auth-btn-shine btn btn-primary btn-lg w-full">
+          <Loader2 v-if="loading" :size="18" class="animate-spin" />
+          <span>{{ loading ? 'Creating account...' : 'Create account' }}</span>
+          <ArrowRight v-if="!loading" :size="18" />
+        </button>
+      </div>
 
       <!-- Server feedback -->
       <p v-if="error" role="alert" aria-live="assertive"
-        class="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium leading-relaxed text-red-700">
+        class="flex animate-auth-shake items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium leading-relaxed text-red-700">
         <AlertCircle :size="17" class="mt-0.5 shrink-0" />
         <span>{{ error }}</span>
       </p>
     </form>
 
-    <p class="mt-6 text-center text-sm text-ink-500">
+    <p class="auth-reveal mt-6 text-center text-sm text-ink-500" style="--delay: 380ms">
       Already have an account?
       <router-link to="/login" class="font-semibold text-brand-600 transition hover:text-brand-700">
         Sign in
       </router-link>
     </p>
 
-    <p class="mt-7 text-center text-xs leading-relaxed text-ink-400">
+    <p class="auth-reveal mt-7 text-center text-xs leading-relaxed text-ink-400" style="--delay: 440ms">
       By creating an account, you agree to our terms of service and privacy policy.
     </p>
   </div>
@@ -277,3 +281,20 @@ const handleSubmit = async () => {
   }
 };
 </script>
+
+<style scoped>
+.auth-check-enter-active {
+  animation: auth-check-pop 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.auth-check-leave-active {
+  transition: opacity 0.15s ease;
+}
+.auth-check-leave-to {
+  opacity: 0;
+}
+@keyframes auth-check-pop {
+  0% { opacity: 0; transform: translateY(-50%) scale(0.6); }
+  70% { opacity: 1; transform: translateY(-50%) scale(1.15); }
+  100% { opacity: 1; transform: translateY(-50%) scale(1); }
+}
+</style>

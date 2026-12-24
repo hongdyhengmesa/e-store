@@ -130,7 +130,7 @@
                 {{ analyticsStore.loading ? '...' : formatNumber(activeUsers) }}
               </p>
             </div>
-            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-brand-600 shadow-soft">
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-indigo-600 text-white shadow-soft">
               <UserCheck :size="18" />
             </span>
           </div>
@@ -191,7 +191,18 @@
 
       <div v-if="topProducts.length" class="space-y-4">
         <div v-for="(product, index) in topProducts" :key="product.id" class="flex items-center gap-3">
-          <span class="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-brand-50 text-xs font-bold text-brand-700">
+          <span
+            :class="[
+              'grid h-8 w-8 shrink-0 place-items-center rounded-xl text-xs font-bold',
+              index === 0
+                ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-soft'
+                : index === 1
+                  ? 'bg-gradient-to-br from-slate-400 to-slate-500 text-white shadow-soft'
+                  : index === 2
+                    ? 'bg-gradient-to-br from-amber-600 to-orange-700 text-white shadow-soft'
+                    : 'bg-brand-50 text-brand-700'
+            ]"
+          >
             {{ index + 1 }}
           </span>
           <div class="min-w-0 flex-1">
@@ -200,7 +211,7 @@
               <p class="shrink-0 text-xs font-semibold text-ink-500">{{ product.sales }} sold</p>
             </div>
             <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ink-100">
-              <div class="h-1.5 rounded-full bg-brand-500" :style="`width: ${product.share}%`"></div>
+              <div class="h-1.5 rounded-full bg-gradient-to-r from-brand-500 to-violet-500" :style="`width: ${product.share}%`"></div>
             </div>
           </div>
           <span class="w-20 shrink-0 text-right text-xs font-semibold text-ink-900">

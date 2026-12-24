@@ -1,19 +1,19 @@
 <template>
-  <div class="flex min-h-screen bg-ink-50 font-sans text-ink-800">
+  <div class="flex min-h-screen bg-gradient-to-br from-ink-50 via-white to-brand-50/40 font-sans text-ink-800">
     <Sidebar
       :sidebar-open="sidebarOpen"
       @toggle-sidebar="sidebarOpen = !sidebarOpen"
     />
 
     <div class="flex min-w-0 flex-1 flex-col">
-      <!-- Slim top bar -->
+      <!-- Sticky top bar -->
       <header
-        class="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 border-b border-ink-100 bg-white/95 px-4 backdrop-blur sm:gap-3 sm:px-6"
+        class="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 border-b border-ink-100/90 bg-white/90 px-4 shadow-[0_1px_12px_rgba(15,23,42,0.04)] backdrop-blur-md sm:gap-3 sm:px-6 lg:px-8"
       >
         <button
           type="button"
           @click="sidebarOpen = !sidebarOpen"
-          class="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-ink-600 transition-all duration-200 ease-smooth hover:bg-ink-100 hover:text-brand-600 lg:hidden"
+          class="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-ink-600 transition-all duration-200 ease-smooth hover:bg-brand-50 hover:text-brand-600 lg:hidden"
           aria-label="Toggle navigation"
         >
           <Menu :size="20" />
@@ -28,7 +28,7 @@
         />
       </header>
 
-      <main class="min-w-0 flex-1 overflow-x-hidden p-4 sm:p-6 lg:p-8">
+      <main class="mx-auto w-full max-w-[1600px] min-w-0 flex-1 overflow-x-hidden p-4 sm:p-6 lg:p-8">
         <router-view />
       </main>
     </div>

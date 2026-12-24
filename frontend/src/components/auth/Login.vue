@@ -1,8 +1,8 @@
 <template>
   <div>
     <!-- Intro -->
-    <div class="mb-8">
-      <div class="mb-6 grid h-12 w-12 place-items-center rounded-2xl bg-brand-600 text-white shadow-glow">
+    <div class="auth-reveal mb-8">
+      <div class="mb-6 grid h-12 w-12 animate-auth-pop place-items-center rounded-2xl bg-gradient-to-br from-brand-500 to-violet-600 text-white shadow-glow">
         <LockKeyhole :size="22" aria-hidden="true" />
       </div>
       <p class="eyebrow">Welcome back</p>
@@ -16,7 +16,7 @@
 
     <form @submit.prevent="handleSubmit" class="space-y-5">
       <!-- Email -->
-      <div>
+      <div class="auth-reveal auth-field" style="--delay: 90ms">
         <label for="login-email" class="label">Email address</label>
         <div class="relative">
           <Mail class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400"
@@ -37,7 +37,7 @@
       </div>
 
       <!-- Password -->
-      <div>
+      <div class="auth-reveal auth-field" style="--delay: 160ms">
         <label for="login-password" class="label">Password</label>
         <div class="relative">
           <LockKeyhole class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400"
@@ -67,7 +67,7 @@
       </div>
 
       <!-- Options -->
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="auth-reveal flex flex-wrap items-center justify-between gap-3" style="--delay: 230ms">
         <label class="inline-flex cursor-pointer items-center gap-2.5 text-sm font-medium text-ink-600">
           <input v-model="remember" type="checkbox"
             class="h-4 w-4 rounded border-ink-300 accent-brand-600 focus:ring-brand-500" />
@@ -80,28 +80,30 @@
       </div>
 
       <!-- Submit -->
-      <button type="submit" :disabled="loading" class="btn btn-primary btn-lg w-full">
-        <Loader2 v-if="loading" :size="18" class="animate-spin" />
-        <span>{{ loading ? 'Signing in...' : 'Sign in' }}</span>
-        <ArrowRight v-if="!loading" :size="18" />
-      </button>
+      <div class="auth-reveal" style="--delay: 300ms">
+        <button type="submit" :disabled="loading" class="auth-btn-shine btn btn-primary btn-lg w-full">
+          <Loader2 v-if="loading" :size="18" class="animate-spin" />
+          <span>{{ loading ? 'Signing in...' : 'Sign in' }}</span>
+          <ArrowRight v-if="!loading" :size="18" class="transition-transform duration-200 group-hover:translate-x-1" />
+        </button>
+      </div>
 
       <!-- Feedback -->
       <p v-if="message" id="login-error" role="alert" aria-live="assertive"
-        class="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium leading-relaxed text-red-700">
+        class="flex animate-auth-shake items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium leading-relaxed text-red-700">
         <AlertCircle :size="17" class="mt-0.5 shrink-0" />
         <span>{{ message }}</span>
       </p>
     </form>
 
-    <p class="mt-7 text-center text-sm text-ink-500">
+    <p class="auth-reveal mt-7 text-center text-sm text-ink-500" style="--delay: 370ms">
       New to E-Store?
       <router-link to="/register" class="font-semibold text-brand-600 transition hover:text-brand-700">
         Create an account
       </router-link>
     </p>
 
-    <div class="mt-8 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-wider text-ink-400">
+    <div class="auth-reveal mt-8 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-wider text-ink-400" style="--delay: 440ms">
       <span class="h-px flex-1 bg-ink-200"></span>
       Protected by secure checkout
       <span class="h-px flex-1 bg-ink-200"></span>

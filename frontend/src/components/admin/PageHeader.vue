@@ -4,7 +4,8 @@
       <h1 class="font-display text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">
         {{ title }}
       </h1>
-      <p v-if="subtitle" class="mt-1 text-sm text-ink-500">{{ subtitle }}</p>
+      <span class="mt-2.5 block h-1 w-10 rounded-full bg-gradient-to-r from-brand-600 to-violet-500"></span>
+      <p v-if="subtitle" class="mt-2 text-sm text-ink-500">{{ subtitle }}</p>
     </div>
 
     <div v-if="$slots.actions" class="flex shrink-0 flex-wrap items-center gap-2">
